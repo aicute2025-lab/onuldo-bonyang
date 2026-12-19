@@ -1839,7 +1839,8 @@ q('story').querySelector('.stSkip').onclick=closeStory;q('story').querySelector(
 const BOARD={x:-3.6,z:16.4}
 ;(()=>{const g=group(park,BOARD.x,0,BOARD.z);g.rotation.y=.25
  for(const sx of [-2.25,2.25])pole(g,0x8a5a3c,sx,1.5,0,.12,3)
- box(g,0x9c6a44,0,2.05,0,4.8,2.5,.16);box(g,0x7a4f30,0,3.42,0,5.2,.22,.5);shape(g,new T.ConeGeometry(.4,.5,4),0x7a4f30,0,3.75,0,6.5,1,1.2).rotation.y=Math.PI/4
+ box(g,0x9c6a44,0,2.05,0,4.8,2.5,.16);box(g,0x7a4f30,0,3.42,0,5.2,.22,.5);{const sh=new T.Shape();sh.moveTo(-2.7,0);sh.lineTo(0,.72);sh.lineTo(2.7,0);sh.lineTo(-2.7,0);const ge=new T.ExtrudeGeometry(sh,{depth:.56,bevelEnabled:false});ge.translate(0,0,-.28);shape(g,ge,0x7a4f30,0,3.53,0,1,1,1)
+  for(const sd of [-1,1]){const r=box(g,0x5e3a22,sd*1.36,3.92,0,2.92,.12,.66);r.rotation.z=-sd*Math.atan2(.72,2.7)}}
  const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
  const F='"Pretendard","Malgun Gothic",sans-serif'
  const story=mk(512,520,x=>{x.fillStyle='#fff8ea';x.fillRect(0,0,512,520);x.strokeStyle='#e6cfa6';x.lineWidth=10;x.strokeRect(5,5,502,510)
@@ -1854,7 +1855,7 @@ const BOARD={x:-3.6,z:16.4}
  const sp=put(g,new T.Mesh(new T.PlaneGeometry(2.2,2.23),new T.MeshBasicMaterial({map:story,toneMapped:false})),-1.17,2.05,.09)
  const dp=put(g,new T.Mesh(new T.PlaneGeometry(2.2,2.23),new T.MeshBasicMaterial({map:donors,toneMapped:false})),1.17,2.05,.09)
  sp.userData.play='story';dp.userData.play='donors';playPicks.push(sp,dp)
- label(g,'📜 마을 게시판',0,4.35,0,2.6);blocks.push([BOARD.x,BOARD.z,1.6],[BOARD.x-2,BOARD.z-.5,.6],[BOARD.x+2,BOARD.z+.5,.6])})()
+ label(g,'📜 마을 게시판',0,4.68,0,2.6);blocks.push([BOARD.x,BOARD.z,1.6],[BOARD.x-2,BOARD.z-.5,.6],[BOARD.x+2,BOARD.z+.5,.6])})()
 document.body.append(el('dialog',{id:'donorsDlg',className:'menuDlg'},el('h3',{},'💝 고마운 이웃들'),el('p',{className:'sub',textContent:'보리와 냥이의 마을을 함께 지켜 주시는 분들이에요. 정말 고마워요.'}),el('div',{id:'donorList'}),el('p',{className:'sub',textContent:'후원할 때 「닉네임 남기기」를 고르시면 확인 후 이곳에 이름을 올려 드려요.'}),el('button',{type:'button',id:'donorsClose',textContent:'닫기'}),' ',el('button',{type:'button',id:'donorsGo',textContent:'💝 후원하기'})))
 q('donorsClose').onclick=()=>q('donorsDlg').close();q('donorsGo').onclick=()=>{q('donorsDlg').close();openDonate()}
 function openDonors(){const L=q('donorList');L.replaceChildren(...(DONORS.length?DONORS.map(n=>el('span',{textContent:'♡ '+n})):[el('p',{className:'sub',textContent:'아직 첫 번째 이웃을 기다리고 있어요 🐾'})]));q('donorsDlg').showModal()}
