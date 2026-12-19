@@ -1072,7 +1072,7 @@ canvas.onclick=e=>{if(dragged){dragged=false;return}if(voyage)return
   if(hit){const sl=hit.object.userData.slot;if(atTree){start.click();choose(sl)}else walkTo(destinations[0][0],destinations[0][1],()=>{start.click();choose(sl)},'소망나무');return}
   const site=ray.intersectObjects(sites.filter(o=>o.visible),true)[0]
   if(site&&site.object.userData.site===0){if(atTree)start.click();else walkTo(destinations[0][0],destinations[0][1],()=>start.click(),'소망나무');return}
-  if(site&&site.object.userData.site==='memo'){const w=memoG.localToWorld(new T.Vector3(0,0,2.6));return walkTo(w.x,w.z,()=>openMemo(),'메모 보드')}
+  if(site&&site.object.userData.site==='memo'){const w=memoG.localToWorld(new T.Vector3(0,0,3.3));return walkTo(w.x,w.z,()=>openMemo(),'메모 보드')}
   if(site&&site.object.userData.site==='ad')return openAd()
   else if(site&&site.object.userData.site!==undefined&&site.object.userData.site<destinations.length)return visit(site.object.userData.site)
  }
@@ -1090,6 +1090,8 @@ canvas.onclick=e=>{if(dragged){dragged=false;return}if(voyage)return
 
 // ═════════ 배편 · 오늘도 대화창 ═════════
 // ═════════ 승선권 · 매표소 (09:00~18:00 판매 · 산 승선권은 언제든 사용) ═════════
+function staffShift(){const f=params.get('time'),h=new Date().getHours(),on=f==='day'?true:f==='night'?false:h>=9&&h<18;staffMain.holder.visible=on}   // 선착장 직원: 09:00~18:00만 근무
+staffShift();setInterval(staffShift,6e4)
 const TEST_OPEN=true   // 테스트 기간: 언제든 발권 (정식 오픈 때 false → 09:00~18:00만 판매)
 const saleOpen=()=>{if(TEST_OPEN)return true;const f=params.get('time');if(f==='day')return true;if(f==='night')return false;const h=new Date().getHours();return h>=9&&h<18}
 const TKEY={isle:'onuldoTicket',park:'onuldoReturn'}
@@ -1603,7 +1605,7 @@ const warpBtn=document.createElement('button');warpBtn.hidden=!(TEST_OPEN&&isOwn
 const warpLabel=m=>warpBtn.textContent=m==='park'?'🧪 오늘도 바로가기':'🧪 마을 바로가기'
 warpBtn.onclick=()=>{if(voyage)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());const toIsle=mode==='park';fadeThen(()=>toIsle?setMode('isle',[0,22.4,0]):setMode('park'),toIsle?'오늘도':'마을')}
 warpLabel(mode)
-function musicFor(m){try{warpLabel(m)}catch{}const out=m==='park'||m==='isle',wx=typeof weatherNow==='string'?weatherNow:'clear';calm.set(m==='mem'?.8:m==='park'?.32:0,m==='isle'?.8:0,m==='isle'?.6:m==='park'?(wx==='snow'?.7:.5):0,out&&wx==='rain'?.55:0)}
+function musicFor(m){try{warpLabel(m)}catch{}const out=m==='park'||m==='isle',wx=typeof weatherNow==='string'?weatherNow:'clear';calm.set(m==='mem'?.8:0,m==='isle'?.8:0,m==='isle'?.6:m==='park'?(wx==='snow'?.7:.5):0,out&&wx==='rain'?.55:0)}
 function fadeThen(fn,label){const f=q('fade');f.querySelector('span').textContent=label||(onIsle||inHall?'오늘도':'마을');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),150)},700)}
 // ═════════ 🎈 놀이터 풍선 띄우기 · 하루 100개 한정 · 1시간 동안 하늘에 · 메모 10자 ═════════
 const BAL_COST=3,BAL_LIFE=36e5,BAL_DAY_MAX=100,BAL_COLORS=[['#ff6b8a','분홍'],['#ffd166','노랑'],['#7ec8f2','하늘'],['#9be3b0','민트'],['#c8a6ff','보라'],['#ffa66b','주황'],['#ffffff','하양']]
@@ -2163,27 +2165,28 @@ async function renderTvAdmin(B){const r=await NET.sb.from('tv_posts').select('*'
 function tvRmFile(url){try{if(!url)return;const k=url.split('/object/public/tv/')[1];if(k)NET.sb.storage.from('tv').remove([decodeURIComponent(k)])}catch{}}
 
 // ═════════ 🏕️ 바다를 바라보는 캠핑 의자 10개 + 피크닉 테이블 (기억의 전당 뒤편) ═════════
-const PIC_R=25,PIC_T=27.1,PIC_N=10,PIC_A=.62,PIC_COL=[0x9ed9c6,0xffb3a7,0xffe08a,0xc9b8f0,0xa8d4ff,0xffc7dc,0xb9e3a8,0xffcf9e,0xd2c2ff,0x9fe0e6]
+const PIC_R=25,PIC_T=27.1,PIC_A=.62,PIC_E=[1.2,2.14],PIC_ANG=[...Array.from({length:10},(_,i)=>-PIC_A+i*(2*PIC_A/9)),...Array.from({length:9},(_,i)=>PIC_E[0]+i*(PIC_E[1]-PIC_E[0])/8)],PIC_N=PIC_ANG.length,PIC_COL=[0x9ed9c6,0xffb3a7,0xffe08a,0xc9b8f0,0xa8d4ff,0xffc7dc,0xb9e3a8,0xffcf9e,0xd2c2ff,0x9fe0e6]
 function campChair(x,z,a,col){const g=group(isle,x,0,z);g.rotation.y=-a;const fr=0x6b5b52,fab=col
  for(const sx of [-.33,.33]){for(const r of [.55,-.55]){const l=box(g,fr,sx,.24,0,.035,.62,.035);l.rotation.x=r}box(g,fr,sx,.5,.02,.04,.04,.5)}
  box(g,fab,0,.4,0,.6,.05,.5);const bk=box(g,fab,0,.72,.26,.6,.56,.05);bk.rotation.x=-.22
  for(const sx of [-.36,.36])box(g,fr,sx,.6,-.02,.05,.04,.46)
  box(g,0xfffaf0,0,.62,.2,.36,.14,.12).rotation.x=-.22;g.scale.setScalar(1.2);return g}
 const picG=group(isle,0,0,0)
-for(let i=0;i<PIC_N;i++){const a=-PIC_A+i*(2*PIC_A/(PIC_N-1)),x=Math.sin(a)*PIC_R,z=-6-Math.cos(a)*PIC_R,col=PIC_COL[i%PIC_COL.length]
+for(let i=0;i<PIC_N;i++){const a=PIC_ANG[i],x=Math.sin(a)*PIC_R,z=-6-Math.cos(a)*PIC_R,col=PIC_COL[i%PIC_COL.length]
  const g=campChair(x,z,a,col);isleBlocks.push([x,z,.45])
  const fx=Math.sin(a),fz=-Math.cos(a),s={kind:'camp',x,z,seat:.55,yaw:-a,cam:-a+.38,dx:-Math.cos(a)*.7,dz:-Math.sin(a)*.7,ox:x-fx*1.1,oz:z-fz*1.1,g,gx:x,gz:z,msg:'🏕️ 캠핑 의자에 앉아 바다를 보는 중 · 움직이면 일어나요'};sitSpots.push(s)
  registerIsle(g,isleSpots.length);isleSpots.push({name:'캠핑 의자',act:'앉아서 바다 보기',x:x-fx*1.1,z:z-fz*1.1,r:.9,fn:()=>sitDown(s)})}
 // 의자마다 앞에 작은 캠핑 테이블 (가방 간식 · 소품 올려놓기)
 const picTables=[],picItemsGs=[];let picnic=[],picSel=0;const PIC_LIFE=864e5
-for(let i=0;i<PIC_N;i++){const a=-PIC_A+i*(2*PIC_A/(PIC_N-1)),r=PIC_R+1.15,x=Math.sin(a)*r,z=-6-Math.cos(a)*r,t=group(isle,x,0,z);t.rotation.y=-a
+for(let i=0;i<PIC_N;i++){const a=PIC_ANG[i],r=PIC_R+1.15,x=Math.sin(a)*r,z=-6-Math.cos(a)*r,t=group(isle,x,0,z);t.rotation.y=-a
  shape(t,new T.CylinderGeometry(.34,.34,.05,24),[0xe8c39a,0xf3d7b0][i%2],0,.5,0,1,1,1);shape(t,new T.CylinderGeometry(.36,.36,.02,24),0xfff3e0,0,.535,0,1,1,1)
  for(const sd of [-1,1]){const l=box(t,0x7a5a46,sd*.16,.25,0,.03,.52,.03);l.rotation.z=sd*.32;const l2=box(t,0x7a5a46,0,.25,sd*.16,.03,.52,.03);l2.rotation.x=-sd*.32}
  if(i%3===1){pole(t,0x6b5b52,.2,.6,-.12,.03,.12);ball(t,0xffe6a0,.2,.7,-.12,.07)}
  isleBlocks.push([x,z,.4]);const ig=group(t,0,0,0);picItemsGs.push(ig);picTables.push(t)
  registerIsle(t,isleSpots.length);const ci=i,fx=Math.sin(a),fz=-Math.cos(a);isleSpots.push({name:'캠핑 테이블',act:'간식 올려놓기',x:x-fx*2.2,z:z-fz*2.2,r:.8,fn:()=>openPicnic(ci)})}
-for(const sd of [-1,1]){const a=sd*(PIC_A+.14),x=Math.sin(a)*(PIC_R+.6),z=-6-Math.cos(a)*(PIC_R+.6);pole(isle,0x6b5b52,x,.9,z,.06,1.8);ball(isle,0xffe1a0,x,1.86,z,.16);isleBlocks.push([x,z,.25])}
+for(const a of [-(PIC_A+.14),PIC_A+.14,PIC_E[0]-.1,PIC_E[1]+.08]){x=Math.sin(a)*(PIC_R+.6),z=-6-Math.cos(a)*(PIC_R+.6);pole(isle,0x6b5b52,x,.9,z,.06,1.8);ball(isle,0xffe1a0,x,1.86,z,.16);isleBlocks.push([x,z,.25])}
 {const sz=-6-PIC_R+3.2;label(isle,'🏕️ 바다 보는 캠핑장',0,1.75,sz,2.9,0);for(const sx of [-1.25,1.25])pole(isle,0x7a5a46,sx,.8,sz-.04,.05,1.6);isleBlocks.push([-1.25,sz,.2],[1.25,sz,.2])}
+{const a=(PIC_E[0]+PIC_E[1])/2,r=PIC_R-3.2,x=Math.sin(a)*r,z=-6-Math.cos(a)*r,sg=group(isle,x,0,z);sg.rotation.y=-a;label(sg,'🏕️ 별빛 캠핑장',0,1.75,0,2.9,0);for(const sx of [-1.25,1.25]){pole(sg,0x7a5a46,sx,.8,-.04,.05,1.6);const w=sg.localToWorld(new T.Vector3(sx,0,0));isleBlocks.push([w.x,w.z,.2])}}
 const picOf=o=>{const m=/^(\d+)\|(.+)$/.exec(o.e||'');return m?[+m[1],m[2]]:[0,o.e]}
 function drawPicnic(){picnic=picnic.filter(o=>Date.now()-o.at<PIC_LIFE);picItemsGs.forEach(g=>g.clear());const by={}
  for(const o of picnic){const [ti,e]=picOf(o);(by[ti]=by[ti]||[]).push(e)}
@@ -2202,14 +2205,14 @@ async function netPullPicnic(){if(!NET.ready||NET.noPicnic)return;const {data,er
 async function netPicAdd(o){if(!NET.ready||NET.noPicnic)return;const r=await NET.sb.from('picnic_items').insert({emoji:o.e}).select('id').single();if(r.data){o.id=r.data.id;netBump('picnic')}}
 
 // ═════════ 📝 BYE 2026 · HELLO 2027 메모 보드 (마을 입구 오른쪽) + 🎆 폭죽 ═════════
-const MEMO={x:9.2,z:13.6,w:7.2},MEMO_MAX=15,MEMO_LEN=24
+const MEMO={x:26.5,z:2,w:9.6}/* 동: 추억미술관과 소망나무를 사이에 두고 마주 봄 */,MEMO_MAX=15,MEMO_LEN=24
 let memos=[];try{memos=JSON.parse(localStorage.getItem('memoBoard')||'[]')}catch{}
-const memoG=group(park,MEMO.x,0,MEMO.z);memoG.rotation.y=-.38
+const memoG=group(park,MEMO.x,0,MEMO.z);memoG.rotation.y=Math.atan2(-MEMO.x,-MEMO.z)
 const memoCv=document.createElement('canvas');memoCv.width=1400;memoCv.height=788;const memoTex=new T.CanvasTexture(memoCv);memoTex.colorSpace=T.SRGBColorSpace;memoTex.anisotropy=8
 const memoImg=new Image();memoImg.src='assets/memo-board.png';memoImg.onload=()=>drawMemos()
 const memoH=MEMO.w*788/1400,memoMesh=put(memoG,new T.Mesh(new T.PlaneGeometry(MEMO.w,memoH),new T.MeshBasicMaterial({map:memoTex,transparent:true,alphaTest:.05,toneMapped:false,side:T.DoubleSide})),0,memoH/2-.05,0)
-memoMesh.userData.site='memo';blocks.push([MEMO.x,MEMO.z,2.6]);sites.push(memoG)
-shape(memoG,new T.CylinderGeometry(3.7,3.7,.05,40),0xe8d8c0,0,.02,-.3,1,1,.32)
+memoMesh.userData.site='memo';blocks.push([MEMO.x,MEMO.z,3.4]);sites.push(memoG)
+shape(memoG,new T.CylinderGeometry(4.9,4.9,.05,40),0xe8d8c0,0,.02,-.3,1,1,.32)
 const MEMO_COL=['#ffe08a','#ffc3d6','#c8e8ff','#d8f5c0','#fff4c2','#e6d6ff']
 function drawMemos(){const x=memoCv.getContext('2d');x.clearRect(0,0,1400,788);if(memoImg.complete&&memoImg.naturalWidth)x.drawImage(memoImg,0,0,1400,788)
  const list=memos.slice(-MEMO_MAX),cols=5,rows=3,X0=398,Y0=404,W=626,H=232,cw=W/cols,ch=H/rows
@@ -2228,7 +2231,7 @@ function fwSound(delay){try{if(!fxAc)fxAc=new (window.AudioContext||window.webki
  const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(45,t+.25);og.gain.setValueAtTime(.13,t);og.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+.32)
  for(let k=0;k<6;k++){const s=ac.createOscillator(),sg=ac.createGain(),st=t+.12+Math.random()*.5;s.type='triangle';s.frequency.value=2400+Math.random()*1800;sg.gain.setValueAtTime(.018,st);sg.gain.exponentialRampToValueAtTime(.0005,st+.12);s.connect(sg);sg.connect(ac.destination);s.start(st);s.stop(st+.14)}}catch{}}
 function fireworks(){if(mode!=='park')return;const COLS=[0xff3d6e,0xffb000,0x2f9bff,0x22c27a,0x9b5cff,0xff7a1a]
- for(let b=0;b<4;b++)setTimeout(()=>{const lp=new T.Vector3((Math.random()-.5)*5.5,4.8+Math.random()*2.2,-1.2);memoG.localToWorld(lp);const N=70,pos=new Float32Array(N*3),vel=[],col=COLS[Math.floor(Math.random()*COLS.length)]
+ for(let b=0;b<4;b++)setTimeout(()=>{const lp=new T.Vector3((Math.random()-.5)*7,6+Math.random()*2.5,-1.5);memoG.localToWorld(lp);const N=70,pos=new Float32Array(N*3),vel=[],col=COLS[Math.floor(Math.random()*COLS.length)]
   for(let i=0;i<N;i++){pos[i*3]=lp.x;pos[i*3+1]=lp.y;pos[i*3+2]=lp.z;const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),sp=2.4+Math.random()*1.4;vel.push(new T.Vector3(Math.sin(ph)*Math.cos(th)*sp,Math.cos(ph)*sp,Math.sin(ph)*Math.sin(th)*sp))}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));const m=new T.PointsMaterial({color:col,size:.32,map:fwDot,alphaTest:.02,transparent:true,depthWrite:false,toneMapped:false});const P=new T.Points(g,m);park.add(P);fwList.push({P,vel,t:0});fwSound(0)},b*380+Math.random()*120)}
 function fwTick(dt){for(let i=fwList.length-1;i>=0;i--){const f=fwList[i];f.t+=dt;const a=f.P.geometry.attributes.position;for(let k=0;k<f.vel.length;k++){const v=f.vel[k];v.y-=2.2*dt;v.multiplyScalar(1-dt*.9);a.array[k*3]+=v.x*dt;a.array[k*3+1]+=v.y*dt;a.array[k*3+2]+=v.z*dt}a.needsUpdate=true;f.P.material.opacity=Math.max(0,1-f.t/1.7);if(f.t>1.7){f.P.removeFromParent();f.P.geometry.dispose();f.P.material.dispose();fwList.splice(i,1)}}requestAnimationFrame(t=>{const n=performance.now();fwTick(Math.min(.05,(n-(fwTick.l||n))/1000));fwTick.l=n})}
