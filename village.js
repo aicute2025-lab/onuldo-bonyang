@@ -1026,7 +1026,7 @@ q('statusOff').onclick=()=>{q('words').value='';q('say').close()}
 q('say').onclose=()=>{const v=q('words').value.trim();if(v!==myStatusText)setStatus(v)}
 window.onkeydown=e=>{if(modal()||e.repeat||voyage)return;held.add(e.code);if(e.code==='Enter'){e.preventDefault();q('talk').click()}if(e.code==='KeyE')interact()}
 window.onkeyup=e=>held.delete(e.code);window.onblur=()=>held.clear()
-let ray=new T.Raycaster(),zoom=10.2
+let ray=new T.Raycaster(),zoom=innerWidth<innerHeight?9.6:10.2   // 세로 화면(휴대폰)은 예전보다 4%쯤 가깝게 시작
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom+e.deltaY*(e.ctrlKey?.03:.008),ZMIN,ZMAX)},{passive:false})
 // 📱 두 손가락으로 벌리고 오므려 확대·축소 (휴대폰 · 터치스크린)
 const ZMIN=5,ZMAX=17,touchP=new Map();let pinchD=0
