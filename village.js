@@ -1203,13 +1203,13 @@ function queueTick(Q,dt){if(!((Q.parent===park&&mode==='park')||(Q.parent===isle
 
 // ── 앉기 (소파 · 안마의자)
 function sitDown(s){leaveQueue();standUp();seated=s;target=null;goal=null;held.clear();pos.set(s.x,0,s.z);hero.rotation.y=s.yaw;if(s.cam!==undefined)camYaw=s.cam
- if(s.kind==='camp'){s.front=false;avatar.sit(null);avatar.side('back');pos.y=-.25}else avatar.sit('edge',s.seat,new T.Vector3(-Math.sin(s.yaw),0,-Math.cos(s.yaw)));dog.position.set(s.x+(s.dx||0),0,s.z+(s.dz||0));toast(s.msg,3200)}
+ if(s.kind==='camp'){s.front=false;avatar.sit(null);avatar.side('back');pos.y=-.25;chairSee(s.g,true)}else avatar.sit('edge',s.seat,new T.Vector3(-Math.sin(s.yaw),0,-Math.cos(s.yaw)));dog.position.set(s.x+(s.dx||0),0,s.z+(s.dz||0));toast(s.msg,3200)}
 const GROUND=['cross','hug','lounge','lean'];let groundI=0
 function groundSit(){if(voyage||inside)return
  if(seated&&seated.kind==='ground'){groundI=(groundI+1)%GROUND.length;avatar.sit(GROUND[groundI]);return}
  leaveQueue();standUp();target=null;goal=null;held.clear();pos.y=0
  seated={kind:'ground',x:pos.x,z:pos.z,ox:pos.x,oz:pos.z,msg:'🧘 앉아서 쉬는 중 · 앉기를 또 누르면 자세가 바뀌어요 · 움직이면 일어나요'};avatar.sit(GROUND[groundI]);toast(seated.msg,3200)}
-function standUp(){if(!seated)return;const s=seated;seated=null;if(s.onEnd)s.onEnd();if(s.g)s.g.position.set(s.gx,0,s.gz);pos.set(s.ox,0,s.oz);avatar.sit(null)}
+function standUp(){if(!seated)return;const s=seated;seated=null;if(s.kind==='camp')chairSee(s.g,false);if(s.onEnd)s.onEnd();if(s.g)s.g.position.set(s.gx,0,s.gz);pos.set(s.ox,0,s.oz);avatar.sit(null)}
 // 놀이터: 그네 타기 · 미끄럼틀 타기
 const _pw=new T.Vector3()
 function playVisit(what){if(what==='story'||what==='donors'){const b=BOARD;return walkTo(b.x,b.z+2.2,()=>what==='story'?openStory(true):openDonors(),'마을 게시판')}if(!playG)return;playG.updateMatrixWorld(true)
@@ -2169,9 +2169,10 @@ function tvRmFile(url){try{if(!url)return;const k=url.split('/object/public/tv/'
 const PIC_R=25,PIC_T=27.1,PIC_A=.62,PIC_E=[1.2,2.14],PIC_ANG=[...Array.from({length:10},(_,i)=>-PIC_A+i*(2*PIC_A/9)),...Array.from({length:9},(_,i)=>PIC_E[0]+i*(PIC_E[1]-PIC_E[0])/8)],PIC_N=PIC_ANG.length,PIC_COL=[0x9ed9c6,0xffb3a7,0xffe08a,0xc9b8f0,0xa8d4ff,0xffc7dc,0xb9e3a8,0xffcf9e,0xd2c2ff,0x9fe0e6]
 function campChair(x,z,a,col){const g=group(isle,x,0,z);g.rotation.y=-a;const fr=0x6b5b52,fab=col
  for(const sx of [-.33,.33]){for(const r of [.55,-.55]){const l=box(g,fr,sx,.24,0,.035,.62,.035);l.rotation.x=r}box(g,fr,sx,.5,.02,.04,.04,.5)}
- box(g,fab,0,.4,0,.6,.05,.5);const bk=box(g,fab,0,.72,.26,.6,.56,.05);bk.rotation.x=-.22
+ box(g,fab,0,.4,0,.6,.05,.5);const bk=box(g,fab,0,.72,.26,.6,.56,.05);bk.rotation.x=-.22;bk.userData.back=1
  for(const sx of [-.36,.36])box(g,fr,sx,.6,-.02,.05,.04,.46)
- box(g,0xfffaf0,0,.62,.2,.36,.14,.12).rotation.x=-.22;g.scale.setScalar(1.2);return g}
+ const pl=box(g,0xfffaf0,0,.62,.2,.36,.14,.12);pl.rotation.x=-.22;pl.userData.back=1;g.scale.setScalar(1.2);return g}
+function chairSee(g,on){if(g)g.traverse(o=>{if(!o.userData.back)return;if(on){if(!o.userData.m0){o.userData.m0=o.material;o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.28;o.material.depthWrite=false}}else if(o.userData.m0){o.material.dispose();o.material=o.userData.m0;o.userData.m0=null}})}   // 앉으면 등받이를 비쳐 보이게
 const picG=group(isle,0,0,0)
 for(let i=0;i<PIC_N;i++){const a=PIC_ANG[i],x=Math.sin(a)*PIC_R,z=-6-Math.cos(a)*PIC_R,col=PIC_COL[i%PIC_COL.length]
  const g=campChair(x,z,a,col);isleBlocks.push([x,z,.45])
