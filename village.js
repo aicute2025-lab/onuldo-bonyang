@@ -150,7 +150,7 @@ function refresh(){
  spots.forEach((_,i)=>{
   if(!cards[i])return
   if(cards[i].at&&Date.now()-cards[i].at>7*864e5)return   // 일주일 지난 카드는 내려감
-  const row=Math.floor(i/5),col=i%5,x=(col-2)*2.3+(row%2?.9:-.5),y=10.4-row*1.1,z=.9
+  const row=Math.floor(i/5),col=i%5,x=(col-2)*1.95+(row%2?.55:-.35),y=9.5-row*.72,z=1.15   // 나무 잎 사이(가운데~아래쪽)에 걸리게
   const anchor=group(cards3,x,y,z)
   pole(anchor,0xd89643,0,.72,0,.018,.42)
   const cn=document.createElement('canvas');cn.width=384;cn.height=416
