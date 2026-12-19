@@ -982,7 +982,7 @@ function firstHit(ax,az,bx,bz,circ){let best=null,bu=2
 function plan(x,z){
  const circ=inShop?shopBlocks:inHall?memBlocks:onIsle?isleBlocks:inside?roomBlocks:[...blocks,...rects.map(([a,b,c,d])=>[(a+b)/2,(c+d)/2,Math.hypot(b-a,d-c)/2])]
  const pts=[];let ax=pos.x,az=pos.z
- if(onIsle){const inP=Math.hypot(ax,az-HC)<13.6,inD=Math.hypot(x,z-HC)<13.6;if(inP!==inD)pts.push(...(inP?[[0,HC+11.4],[0,HC+15.2]]:[[0,HC+15.2],[0,HC+11.4]]))}
+    // 오늘도: 기억의 전당 기둥 사이로 바로 드나들 수 있어요 (기둥만 피해서 걸어요)
  pts.push([x,z]);const out=[]
  for(const [bx,bz] of pts){let guard=0
   while(guard++<3){const hit=firstHit(ax,az,bx,bz,circ);if(!hit)break;out.push(hit);ax=hit[0];az=hit[1]}
@@ -1026,7 +1026,7 @@ q('statusOff').onclick=()=>{q('words').value='';q('say').close()}
 q('say').onclose=()=>{const v=q('words').value.trim();if(v!==myStatusText)setStatus(v)}
 window.onkeydown=e=>{if(modal()||e.repeat||voyage)return;held.add(e.code);if(e.code==='Enter'){e.preventDefault();q('talk').click()}if(e.code==='KeyE')interact()}
 window.onkeyup=e=>held.delete(e.code);window.onblur=()=>held.clear()
-let ray=new T.Raycaster(),zoom=10.2
+let ray=new T.Raycaster(),zoom=innerWidth<600?9.8:10.2   // 휴대폰은 캐릭터가 4%쯤 더 크게 보이게
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom+e.deltaY*(e.ctrlKey?.03:.008),ZMIN,ZMAX)},{passive:false})
 // 📱 두 손가락으로 벌리고 오므려 확대·축소 (휴대폰 · 터치스크린)
 const ZMIN=5,ZMAX=17,touchP=new Map();let pinchD=0
