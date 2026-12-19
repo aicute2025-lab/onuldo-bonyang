@@ -713,11 +713,11 @@ const HC=-12   // 기억의 전당 중심 z
 box(isle,0x26476e,0,-.18,0,420,.16,420)
 shape(isle,new T.CylinderGeometry(31,32,.4,96),0xe6d3ad,0,-.23,-6,1,1,1)
 shape(isle,new T.CylinderGeometry(29,29.6,.5,96),0x86a97f,0,-.25,-6,1,1,1)
-shape(isle,new T.CylinderGeometry(13.9,14.1,.2,96),0xf2e9da,0,-.115,HC,1,1,1)
-shape(isle,new T.CylinderGeometry(7.6,7.6,.01,96),0xe4d4bb,0,-.012,HC,1,1,1)
-shape(isle,new T.CylinderGeometry(7.1,7.1,.012,96),0xf6efe3,0,-.006,HC,1,1,1)
-for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;box(isle,0xe4d4bb,Math.sin(a)*10.4,-.008,HC+Math.cos(a)*10.4,.12,.01,6.4).rotation.y=a}
-box(isle,0xe9d6b0,0,-.012,12,3.2,.02,20)
+shape(isle,new T.CylinderGeometry(13.9,14.1,.2,96),0xf2e9da,0,-.094,HC,1,1,1)
+shape(isle,new T.CylinderGeometry(7.6,7.6,.01,96),0xe4d4bb,0,.007,HC,1,1,1)
+shape(isle,new T.CylinderGeometry(7.1,7.1,.012,96),0xf6efe3,0,.012,HC,1,1,1)
+for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;box(isle,0xe4d4bb,Math.sin(a)*10.4,.004,HC+Math.cos(a)*10.4,.12,.01,6.4).rotation.y=a}
+box(isle,0xe9d6b0,0,0,12,3.2,.02,20)
 box(isle,0x8a5a3c,0,-.02,26.6,2.2,.1,10.4)
 for(const z of [22,25,28,31])for(const sx of [-1.2,1.2])pole(isle,wood,sx,.1,z,.12,.9)
 for(const z of [5,10,15,20])for(const sx of [-2.3,2.3]){pole(isle,wood,sx,.6,z,.07,1.2);box(isle,0xffda89,sx,1.3,z,.34,.46,.34);pole(isle,wood,sx,1.58,z,.28,.08)}
@@ -738,7 +738,7 @@ const hallLight=new T.PointLight(0xffd6a0,160,0,2);hallLight.position.set(0,6,HC
 const sitSpots=[]
 function facing(g,x,z,tx,tz){g.rotation.y=Math.atan2(tx-x,tz-z)}
 function frontOf(x,z,tx,tz,d){const dx=tx-x,dz=tz-z,l=Math.hypot(dx,dz)||1;return [x+dx/l*d,z+dz/l*d]}
-box(isle,0xead7c4,0,-.003,HC-3.2,9.6,.01,6.4)
+box(isle,0xead7c4,0,.019,HC-3.2,9.6,.01,6.4)
 box(isle,0x8a6a52,0,.4,HC-8.3,7.8,.8,1);box(isle,0x2e2933,0,2.75,HC-8.55,7.3,4,.3)
 const tvC=document.createElement('canvas');tvC.width=960;tvC.height=540;const tvTex=new T.CanvasTexture(tvC);tvTex.colorSpace=T.SRGBColorSpace
 const tvMesh=put(isle,new T.Mesh(new T.PlaneGeometry(6.9,3.62),new T.MeshBasicMaterial({map:tvTex,toneMapped:false})),0,2.75,HC-8.39)
@@ -1033,6 +1033,10 @@ const ZMIN=5,ZMAX=17,touchP=new Map();let pinchD=0
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;touchP.set(e.pointerId,[e.clientX,e.clientY]);if(touchP.size===2){const [a,b]=[...touchP.values()];pinchD=Math.hypot(a[0]-b[0],a[1]-b[1])}})
 addEventListener('pointermove',e=>{if(!touchP.has(e.pointerId))return;touchP.set(e.pointerId,[e.clientX,e.clientY]);if(touchP.size===2){const [a,b]=[...touchP.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinchD)zoom=T.MathUtils.clamp(zoom*(pinchD/d),ZMIN,ZMAX);pinchD=d;dragged=true;dragX=null}})
 const touchEnd=e=>{touchP.delete(e.pointerId);if(touchP.size<2)pinchD=0};addEventListener('pointerup',touchEnd);addEventListener('pointercancel',touchEnd)
+let tPinch=0;const tDist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)
+canvas.addEventListener('touchstart',e=>{if(e.touches.length===2){tPinch=tDist(e.touches);dragged=true;dragX=null}},{passive:true})
+canvas.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();const d=tDist(e.touches);if(tPinch)zoom=T.MathUtils.clamp(zoom*(tPinch/d),ZMIN,ZMAX);tPinch=d;dragged=true;dragX=null}},{passive:false})
+canvas.addEventListener('touchend',e=>{if(e.touches.length<2)tPinch=0},{passive:true})
 let camYaw=0,camPitch=0,camD=10,dragX=null,dragY=null,dragged=false
 const camRay=new T.Raycaster(),camWant=new T.Vector3(),camHead=new T.Vector3(),camDir=new T.Vector3(),camLook=new T.Vector3(),occCache={}
 const smallOcc={}
@@ -1184,7 +1188,7 @@ function queueTick(Q,dt){if(!((Q.parent===park&&mode==='park')||(Q.parent===isle
 
 // ── 앉기 (소파 · 안마의자)
 function sitDown(s){leaveQueue();standUp();seated=s;target=null;goal=null;held.clear();pos.set(s.x,0,s.z);hero.rotation.y=s.yaw;if(s.cam!==undefined)camYaw=s.cam
- avatar.sit('edge',s.seat,new T.Vector3(-Math.sin(s.yaw),0,-Math.cos(s.yaw)));dog.position.set(s.x+(s.dx||0),0,s.z+(s.dz||0));toast(s.msg,3200)}
+ if(s.kind==='camp'){avatar.sit(null);pos.y=-.25}else avatar.sit('edge',s.seat,new T.Vector3(-Math.sin(s.yaw),0,-Math.cos(s.yaw)));dog.position.set(s.x+(s.dx||0),0,s.z+(s.dz||0));toast(s.msg,3200)}
 const GROUND=['cross','hug','lounge','lean'];let groundI=0
 function groundSit(){if(voyage||inside)return
  if(seated&&seated.kind==='ground'){groundI=(groundI+1)%GROUND.length;avatar.sit(GROUND[groundI]);return}
@@ -1246,7 +1250,7 @@ const saveInv=()=>{try{localStorage.setItem('onuldoItems',JSON.stringify(inv))}c
 const carryC=document.createElement('canvas');carryC.width=carryC.height=128;const carryTex=new T.CanvasTexture(carryC);carryTex.colorSpace=T.SRGBColorSpace
 const carry=new T.Sprite(new T.SpriteMaterial({map:carryTex,transparent:true,depthWrite:false,toneMapped:false}));carry.scale.setScalar(.62);carry.visible=false;S.add(carry)
 let carryId='',lastBought=''
-function updateCarry(){const id=inv[lastBought]>0?lastBought:(ALL_ITEMS.find(([k])=>inv[k]>0)||[])[0]||''
+function updateCarry(){const id=inv[lastBought]>0?lastBought:''
  if(id!==carryId){carryId=id;const x=carryC.getContext('2d');x.clearRect(0,0,128,128);if(id){x.font='96px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(itemOf(id)[1],64,70)}carryTex.needsUpdate=true}
  const n=ALL_ITEMS.reduce((a,[k])=>a+(inv[k]||0),0);carry.userData.n=n}
 async function shrinkPic(fl){const img=await createImageBitmap(fl),c=document.createElement('canvas'),r=Math.min(1,360/Math.max(img.width,img.height));c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
@@ -1291,7 +1295,7 @@ q('seatsClose').onclick=()=>q('seats').close()
 
 // ═════════ 꽃 · 기념품 가게 ═════════
 function renderShop(){const g=q('shopItems');g.replaceChildren()
- for(const [id,e,n] of ITEMS){const pr=ITEM_PRICE[id]||1,b=el('button',{type:'button'},el('span',{className:'emo',textContent:e}),el('b',{textContent:n}),el('small',{textContent:'💎 '+pr+' · 가지고 있음 '+(inv[id]||0)}));b.onclick=()=>{if(credits()<pr){q('shopMsg').textContent='💎 크레딧이 부족해요. ('+n+' '+pr+'개 필요 · 지금 '+credits()+') 댓글, 보리네컷, 소망 카드로 모을 수 있어요.';return}addCredits(-pr);inv[id]=(inv[id]||0)+1;lastBought=id;saveInv();renderShop();q('shopMsg').textContent=e+' '+n+'을(를) 가방에 넣었어요! (💎 -'+pr+') 오늘도 추모관의 내 추모함에 놓아 주세요.'};g.append(b)}}
+ for(const [id,e,n] of ITEMS){const pr=ITEM_PRICE[id]||1,b=el('button',{type:'button'},el('span',{className:'emo',textContent:e}),el('b',{textContent:n}),el('small',{textContent:'💎 '+pr+' · 가지고 있음 '+(inv[id]||0)}));b.onclick=()=>{if(credits()<pr){q('shopMsg').textContent='💎 크레딧이 부족해요. ('+n+' '+pr+'개 필요 · 지금 '+credits()+') 댓글, 보리네컷, 소망 카드로 모을 수 있어요.';return}addCredits(-pr);inv[id]=(inv[id]||0)+1;saveInv();renderShop();q('shopMsg').textContent=e+' '+n+'을(를) 가방에 넣었어요! (💎 -'+pr+') 오늘도 추모관의 내 추모함에 놓아 주세요.'};g.append(b)}}
 const ITEM_PRICE={flower:2,wreath:3,candle:1,frame:2,ribbon:1,doll:2,letter:1,mobile:2}
 function openShop(){q('shopMsg').textContent='';renderShop();q('shop').showModal()}
 q('shopClose').onclick=()=>q('shop').close()
@@ -1417,7 +1421,7 @@ function openSnack(){renderSnack();q('snackMsg').textContent='산 간식은 🎒
 function renderSnack(){q('snackSub').textContent='하나에 💎 1 크레딧 · 지금 '+credits()+' 크레딧';const L=q('snackList');L.replaceChildren()
  for(const [cat,list] of SNACK_CATS){L.append(el('h4',{textContent:cat}));const gr=el('div',{className:'snackGrid'})
   for(const [id,e,n] of list){const b=el('button',{type:'button'},el('span',{className:'emo',textContent:e}),el('b',{textContent:n}),el('small',{textContent:(inv[id]?'가방 '+inv[id]+'개 · ':'')+'💎1'}))
-   b.onclick=()=>{if(credits()<1){q('snackMsg').textContent='💎 크레딧이 부족해요. 댓글, 보리네컷, 소망 카드로 모을 수 있어요.';return}addCredits(-1);inv[id]=(inv[id]||0)+1;lastBought=id;saveInv();q('snackMsg').textContent=e+' '+n+'을(를) 가방에 넣었어요! (💎 -1)';renderSnack()};gr.append(b)}
+   b.onclick=()=>{if(credits()<1){q('snackMsg').textContent='💎 크레딧이 부족해요. 댓글, 보리네컷, 소망 카드로 모을 수 있어요.';return}addCredits(-1);inv[id]=(inv[id]||0)+1;saveInv();q('snackMsg').textContent=e+' '+n+'을(를) 가방에 넣었어요! (💎 -1)';renderSnack()};gr.append(b)}
   L.append(gr)}}
 // ═════════ 📸 보리네컷: 무료 4컷 사진관 (캐릭터 4포즈 또는 내 카메라) ═════════
 const BX=-7.4,BZ=5.6
@@ -1918,7 +1922,7 @@ try{const H=document.querySelector('header'),A=q('actions')
  const bagBtn=el('button',{type:'button',textContent:'🎒 가방'});bagBtn.onclick=()=>{bagItems.replaceChildren();const have=ALL_ITEMS.filter(([id])=>inv[id]>0)
   bagItems.append(el('h4',{textContent:'🧺 간식 · 기념품 '+have.reduce((a,[id])=>a+inv[id],0)+'개'}))
   if(!have.length)bagItems.append(el('p',{className:'sub',textContent:'아직 비어 있어요. 샵 안 🍪 간식 코너에서 골라 보세요.'}))
-  else{const gr=el('div',{className:'bagGrid'});for(const [id,e,n] of have){const b=el('button',{type:'button',title:n+' 손에 들기'},el('span',{textContent:e}),el('small',{textContent:n+' ×'+inv[id]}));b.onclick=()=>{lastBought=id;updateCarry();toast(e+' '+n+'을(를) 손에 들었어요',2000)};gr.append(b)};bagItems.append(gr,el('p',{className:'sub',textContent:'🕯️ 오늘도 추모관에서 내 추모함 유리문을 열면 여기 있는 것들을 놓을 수 있어요.'}))}
+  else{const gr=el('div',{className:'bagGrid'});for(const [id,e,n] of have){const b=el('button',{type:'button',title:n+' 손에 들기'},el('span',{textContent:e}),el('small',{textContent:n+' ×'+inv[id]}));b.onclick=()=>{const put=lastBought===id;lastBought=put?'':id;updateCarry();toast(put?e+' '+n+'을(를) 가방에 다시 넣었어요':e+' '+n+'을(를) 손에 들었어요 · 한 번 더 누르면 가방에 넣어요',2400)};gr.append(b)};bagItems.append(gr,el('p',{className:'sub',textContent:'🕯️ 오늘도 추모관에서 내 추모함 유리문을 열면 여기 있는 것들을 놓을 수 있어요.'}))}
   bDlg.showModal()}
  const setBtn=el('button',{type:'button',textContent:'⚙ 설정'});setBtn.onclick=()=>sDlg.showModal()
  A.prepend(sitBtn,q('talk'),mailBtn,bagBtn,gazeBtn,setBtn)
@@ -2120,7 +2124,7 @@ async function renderTv(){const B=q('tvBody');B.replaceChildren()
    catch(e){if(url)tvRmFile(url);fm.textContent='😢 '+(/가득/.test(e.message||'')?'대기가 가득 찼어요 (10팀).':/이미/.test(e.message||'')?'이미 기다리는 사연이 있어요.':'보내지 못했어요. 잠시 후 다시 해 주세요.');go.disabled=false}}
   B.append(el('b',{textContent:'✉️ 사연 보내기'}),to,bd,fr,el('label',{className:'pick'},'📷 사진 · 🎬 영상 (선택 · 영상은 1분 · 20MB까지)',fl),fm,el('label',{className:'agree'},ag,' 올린 글과 사진 · 영상은 오늘도 채널 방송에만 쓰여요. 사람 얼굴 · 연락처 · 주소가 담긴 자료는 올리지 말아 주세요.'),go)}
  if(document.documentElement.classList.contains('owner')){
-  if(!NET.isAdmin){const a=el('button',{type:'button',className:'quiet',textContent:'🔑 관리자 인증'});a.onclick=async()=>{const p=prompt('관리자 암호를 입력해 주세요.');if(!p)return;const r=await NET.sb.rpc('become_admin',{p});if(r.data===true){NET.isAdmin=true;toast('🔑 이 기기가 관리자로 등록됐어요.');renderTv()}else toast('암호가 맞지 않아요.')};B.append(a)}
+  if(!NET.isAdmin){const pw=el('input',{type:'password',placeholder:'🔑 관리자 암호',autocomplete:'off'}),a=el('button',{type:'button',textContent:'🔑 관리자 인증'}),am=el('p',{className:'sub'});a.onclick=async()=>{const p=pw.value.trim();if(!p)return am.textContent='관리자 암호를 넣어 주세요.';a.disabled=true;am.textContent='확인하는 중…';const r=await NET.sb.rpc('become_admin',{p});a.disabled=false;pw.value='';if(r.data===true){NET.isAdmin=true;toast('🔑 이 기기가 관리자로 등록됐어요.');renderTv()}else am.textContent=r.error?'확인하지 못했어요. 잠시 후 다시 해 주세요.':'암호가 맞지 않아요.'};B.append(el('div',{className:'tvAdmin'},el('b',{textContent:'🔑 관리자 인증 (주인 기기)'}),pw,a,am))}
   else await renderTvAdmin(B)}}
 async function renderTvAdmin(B){const r=await NET.sb.from('tv_posts').select('*').in('status',['pending','approved']).order('status',{ascending:false}).order('queue_pos',{ascending:true,nullsFirst:false}).order('created_at');const all=r.data||[]
  const box=el('div',{className:'tvAdmin'},el('b',{textContent:'🔑 관리자 · 사연 관리'}));B.append(box)
@@ -2150,26 +2154,27 @@ for(let i=0;i<PIC_N;i++){const a=-PIC_A+i*(2*PIC_A/(PIC_N-1)),x=Math.sin(a)*PIC_
  const g=campChair(x,z,a,col);isleBlocks.push([x,z,.45])
  const fx=Math.sin(a),fz=-Math.cos(a),s={kind:'camp',x,z,seat:.55,yaw:-a,cam:-a+.38,dx:-Math.cos(a)*.7,dz:-Math.sin(a)*.7,ox:x-fx*1.1,oz:z-fz*1.1,g,gx:x,gz:z,msg:'🏕️ 캠핑 의자에 앉아 바다를 보는 중 · 움직이면 일어나요'};sitSpots.push(s)
  registerIsle(g,isleSpots.length);isleSpots.push({name:'캠핑 의자',act:'앉아서 바다 보기',x:x-fx*1.1,z:z-fz*1.1,r:.9,fn:()=>sitDown(s)})}
-// 테이블 · 러그 · 랜턴
-const tX=0,tZ=-6-PIC_T
-shape(isle,new T.CylinderGeometry(2.3,2.3,.02,48),0xfff1dc,tX,.012,tZ+.4,1,1,1);shape(isle,new T.CylinderGeometry(2.05,2.05,.022,48),0xf6c7a6,tX,.014,tZ+.4,1,1,1)
-const picTable=group(isle,tX,0,tZ)
-shape(picTable,new T.CylinderGeometry(.95,.95,.08,36),0xd9a877,0,.72,0,1,1,1);shape(picTable,new T.CylinderGeometry(.98,.98,.03,36),0xf3e2c6,0,.77,0,1,1,1)
-for(const [lx,lz] of [[-.55,-.55],[.55,-.55],[-.55,.55],[.55,.55]]){const l=pole(picTable,0x8a6a52,lx,.36,lz,.05,.72);l.rotation.z=lx>0?-.12:.12}
-pole(picTable,0x6b5b52,.6,.92,-.2,.05,.2);ball(picTable,0xffe6a0,.6,1.06,-.2,.12);const picLamp=new T.PointLight(0xffc878,6,6,2);picLamp.position.set(.6,1.2,-.2);picTable.add(picLamp)
-for(const sd of [-1,1]){const a=sd*(PIC_A+.12),x=Math.sin(a)*(PIC_R+.6),z=-6-Math.cos(a)*(PIC_R+.6);pole(isle,0x6b5b52,x,.9,z,.06,1.8);ball(isle,0xffe1a0,x,1.86,z,.16);isleBlocks.push([x,z,.25])}
-label(isle,'🏕️ 바다 보는 캠핑장',tX,2.05,tZ-1.1,2.9,'bb')
-isleBlocks.push([tX,tZ,1.15])
-const picItemsG=group(picTable,0,0,0);let picnic=[];const PIC_LIFE=864e5
-function drawPicnic(){picItemsG.clear();picnic=picnic.filter(o=>Date.now()-o.at<PIC_LIFE);picnic.slice(-24).forEach((o,i)=>{const sp=emoSprite(o.e),ring=i<8?0:i<20?1:2,k=ring?(ring===1?i-8:i-20):i,n=ring===0?8:ring===1?12:4,r=ring===0?.36:ring===1?.72:.12,an=k/n*Math.PI*2+ring*.3;sp.position.set(Math.cos(an)*r,.92,Math.sin(an)*r);sp.scale.multiplyScalar(.85);picItemsG.add(sp)})}
-registerIsle(picTable,isleSpots.length);isleSpots.push({name:'피크닉 테이블',act:'간식 올려놓기',x:tX,z:tZ+1.6,r:1.2,fn:()=>openPicnic()})
-document.body.append(el('dialog',{id:'picDlg',className:'menuDlg'},el('h3',{},'🧺 피크닉 테이블'),el('p',{className:'sub',textContent:'가방에 있는 간식과 소품을 테이블에 올려 함께 나눠요. 올린 건 하루 동안 놓여 있어요.'}),el('div',{className:'menuList',id:'picList'}),el('p',{className:'sub',id:'picMsg'}),el('button',{type:'button',id:'picClose',textContent:'닫기'})))
+// 의자마다 앞에 작은 캠핑 테이블 (가방 간식 · 소품 올려놓기)
+const picTables=[],picItemsGs=[];let picnic=[],picSel=0;const PIC_LIFE=864e5
+for(let i=0;i<PIC_N;i++){const a=-PIC_A+i*(2*PIC_A/(PIC_N-1)),r=PIC_R+1.15,x=Math.sin(a)*r,z=-6-Math.cos(a)*r,t=group(isle,x,0,z);t.rotation.y=-a
+ shape(t,new T.CylinderGeometry(.34,.34,.05,24),[0xe8c39a,0xf3d7b0][i%2],0,.5,0,1,1,1);shape(t,new T.CylinderGeometry(.36,.36,.02,24),0xfff3e0,0,.535,0,1,1,1)
+ for(const sd of [-1,1]){const l=box(t,0x7a5a46,sd*.16,.25,0,.03,.52,.03);l.rotation.z=sd*.32;const l2=box(t,0x7a5a46,0,.25,sd*.16,.03,.52,.03);l2.rotation.x=-sd*.32}
+ if(i%3===1){pole(t,0x6b5b52,.2,.6,-.12,.03,.12);ball(t,0xffe6a0,.2,.7,-.12,.07)}
+ isleBlocks.push([x,z,.4]);const ig=group(t,0,0,0);picItemsGs.push(ig);picTables.push(t)
+ registerIsle(t,isleSpots.length);const ci=i,fx=Math.sin(a),fz=-Math.cos(a);isleSpots.push({name:'캠핑 테이블',act:'간식 올려놓기',x:x-fx*2.2,z:z-fz*2.2,r:.8,fn:()=>openPicnic(ci)})}
+for(const sd of [-1,1]){const a=sd*(PIC_A+.14),x=Math.sin(a)*(PIC_R+.6),z=-6-Math.cos(a)*(PIC_R+.6);pole(isle,0x6b5b52,x,.9,z,.06,1.8);ball(isle,0xffe1a0,x,1.86,z,.16);isleBlocks.push([x,z,.25])}
+label(isle,'🏕️ 바다 보는 캠핑장',0,2.6,-6-PIC_R+3.2,2.9,'bb')
+const picOf=o=>{const m=/^(\d+)\|(.+)$/.exec(o.e||'');return m?[+m[1],m[2]]:[0,o.e]}
+function drawPicnic(){picnic=picnic.filter(o=>Date.now()-o.at<PIC_LIFE);picItemsGs.forEach(g=>g.clear());const by={}
+ for(const o of picnic){const [ti,e]=picOf(o);(by[ti]=by[ti]||[]).push(e)}
+ for(const ti in by){const g=picItemsGs[ti];if(!g)continue;by[ti].slice(-6).forEach((e,k,arr)=>{const sp=emoSprite(e),n=arr.length,an=k/n*Math.PI*2;sp.position.set(n>1?Math.cos(an)*.17:0,.66,n>1?Math.sin(an)*.17:0);sp.scale.multiplyScalar(.6);g.add(sp)})}}
+document.body.append(el('dialog',{id:'picDlg',className:'menuDlg'},el('h3',{id:'picTitle'},'🧺 캠핑 테이블'),el('p',{className:'sub',textContent:'가방에 있는 간식과 소품을 테이블에 올려요. 올린 건 하루 동안 모두에게 보여요.'}),el('div',{className:'menuList',id:'picList'}),el('p',{className:'sub',id:'picMsg'}),el('button',{type:'button',id:'picClose',textContent:'닫기'})))
 q('picClose').onclick=()=>q('picDlg').close()
-function openPicnic(){q('picMsg').textContent='';renderPicnic();q('picDlg').showModal()}
-function renderPicnic(){const L=q('picList');L.replaceChildren();const have=ALL_ITEMS.filter(([id])=>inv[id]>0)
- L.append(el('p',{className:'sub',textContent:'지금 테이블 위: '+(picnic.length?picnic.slice(-12).map(o=>o.e).join(' '):'아직 비어 있어요')}))
+function openPicnic(i){picSel=i||0;q('picTitle').textContent='🧺 '+(picSel+1)+'번 캠핑 테이블';q('picMsg').textContent='';renderPicnic();q('picDlg').showModal()}
+function renderPicnic(){const L=q('picList');L.replaceChildren();const have=ALL_ITEMS.filter(([id])=>inv[id]>0),on=picnic.filter(o=>picOf(o)[0]===picSel).map(o=>picOf(o)[1])
+ L.append(el('p',{className:'sub',textContent:'테이블 위: '+(on.length?on.slice(-6).join(' '):'아직 비어 있어요')}))
  if(!have.length){L.append(el('p',{className:'sub',textContent:'🎒 가방이 비어 있어요. 🍪 마을 샵 간식 코너나 💐 꽃 · 기념품 가게에서 골라 오세요.'}));return}
- const g=el('div',{className:'picGrid'});for(const [id,e,n] of have){const b=el('button',{type:'button'},el('span',{className:'emo',textContent:e}),el('small',{textContent:n+' ×'+inv[id]}));b.onclick=()=>{inv[id]--;saveInv();const o={e,at:Date.now()};picnic.push(o);savePic();drawPicnic();netPicAdd(o);q('picMsg').textContent=e+' '+n+'을(를) 테이블에 올렸어요!';renderPicnic()};g.append(b)}L.append(g)}
+ const g=el('div',{className:'picGrid'});for(const [id,e,n] of have){const b=el('button',{type:'button'},el('span',{className:'emo',textContent:e}),el('small',{textContent:n+' ×'+inv[id]}));b.onclick=()=>{inv[id]--;if(lastBought===id&&!(inv[id]>0))lastBought='';saveInv();const o={e:picSel+'|'+e,at:Date.now()};picnic.push(o);savePic();drawPicnic();netPicAdd(o);q('picMsg').textContent=e+' '+n+'을(를) 테이블에 올렸어요!';renderPicnic()};g.append(b)}L.append(g)}
 const savePic=()=>{try{localStorage.setItem('picnicItems',JSON.stringify(picnic))}catch{}}
 try{picnic=JSON.parse(localStorage.getItem('picnicItems')||'[]')}catch{};drawPicnic()
 async function netPullPicnic(){if(!NET.ready||NET.noPicnic)return;const {data,error}=await NET.sb.from('picnic_items').select('id,emoji,created_at').gt('created_at',new Date(Date.now()-PIC_LIFE).toISOString()).order('created_at');if(error){if(/picnic_items|relation/.test(error.message||''))NET.noPicnic=true;return}

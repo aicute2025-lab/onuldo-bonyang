@@ -286,7 +286,7 @@ dialog button:disabled{opacity:.45;cursor:default}
 #say .statusEx button:hover{background:#ffe3b8!important}
 
 .agree{display:flex;gap:.45em;align-items:flex-start;font-size:.82rem;line-height:1.4;color:#6b5040;margin:.5em 0;text-align:left;cursor:pointer}
-.agree input{margin-top:.2em;flex:none;width:auto}
+.agree input{margin-top:.2em;flex:none;width:auto!important}
 
 .cmtDel{margin-left:.5em;font-size:.75rem;padding:.1em .5em;background:none;border:1px solid #d8c2a8;border-radius:99px;color:#8a6a55;cursor:pointer}
 #donShop{display:block;margin:.8em auto .4em;padding:.6em 1.2em;border-radius:99px;background:#ff9f7a;color:#fff;border:0;font-weight:700;cursor:pointer}
@@ -322,7 +322,9 @@ html.owner #artAdmin,html.owner #reelAdmin{display:inline-block!important}
 /* 📺 오늘도 채널 */
 #tvDlg{max-width:min(94vw,520px)}
 #tvBody{display:grid;gap:8px;text-align:left}
-#tvBody input,#tvBody textarea{width:100%;box-sizing:border-box}
+#tvBody input:not([type=checkbox]):not([type=file]),#tvBody textarea{width:100%;box-sizing:border-box}
+#tvBody input[type=checkbox]{width:auto!important;flex:none}
+#tvBody input[type=file]{max-width:100%}
 #tvBody textarea{min-height:96px}
 .tvMine{display:grid;gap:6px}
 .tvRow{display:flex;gap:8px;align-items:center;background:#fff8ec;border:1px solid #f0e0c6;border-radius:12px;padding:7px 10px;font-size:13px}
