@@ -1074,7 +1074,7 @@ canvas.onclick=e=>{if(dragged){dragged=false;return}if(voyage)return
   const site=ray.intersectObjects(sites.filter(o=>o.visible),true)[0]
   if(site&&site.object.userData.site===0){if(atTree)start.click();else walkTo(destinations[0][0],destinations[0][1],()=>start.click(),'소망나무');return}
   if(site&&site.object.userData.site==='memo'){const w=memoG.localToWorld(new T.Vector3(0,0,4.2));return walkTo(w.x,w.z,()=>openMemo(),'메모 보드')}
-  if(site&&site.object.userData.site==='ad')return openAd()
+  if(site&&site.object.userData.site==='ad')return openAd(site.object.userData.adI)
   else if(site&&site.object.userData.site!==undefined&&site.object.userData.site<destinations.length)return visit(site.object.userData.site)
  }
  if(inside){let hit=ray.intersectObjects([...hits,...reels.surfaces],false)[0];if(hit){let item=hit.object.userData;return item.reel===undefined?edit(item.index):reels.open(item.reel)}}
@@ -2250,16 +2250,24 @@ async function netPullMemos(){if(!NET.ready||NET.noMemo)return;const {data,error
  const next=data.reverse().map(r=>({id:r.id,nick:r.nick,body:r.body,at:tsOf(r.created_at)})),fresh=NET.memoSeen&&next.some(m=>!memos.some(o=>o.id===m.id));memos=next;NET.memoSeen=true;saveMemos();drawMemos();if(fresh)fireworks()}
 async function netMemoAdd(m){if(!NET.ready||NET.noMemo)return;const r=await NET.sb.from('memos').insert({nick:m.nick,body:m.body}).select('id').single();if(r.data){m.id=r.data.id;saveMemos();netBump('memo')}}
 // ═════════ 📺 광고 전광판 (선착장 가는 길 오른쪽) · 인스타그램 연결 ═════════
-const AD={video:'',link:''}   // ← video: 'assets/ad.mp4' 처럼 영상 파일, link: 인스타그램 게시물 주소
+const AD=[   // 광고판 3칸: 영상(video)을 넣으면 그 칸에서 반복 재생, 누르면 인스타그램 게시물로 이동
+ {px:[322,258,1080,558],link:'https://www.instagram.com/p/DhAIE64hHEm/',video:''},
+ {px:[90,262,290,555],link:'https://www.instagram.com/p/DhCsxv2BurA/',video:''},
+ {px:[1118,262,1310,555],link:'https://www.instagram.com/p/DgOqnrmTIMe/',video:''}]
 const adG=group(park,11.4,0,-12.5);adG.rotation.y=Math.atan2(2-11.4,-8-(-12.5))
 const adW=6.4,adH=adW*700/1400,adBase=1.1
-const adMesh=put(adG,new T.Mesh(new T.PlaneGeometry(adW,adH),new T.MeshBasicMaterial({map:new T.TextureLoader().load('assets/ad-board.png',t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8}),transparent:true,alphaTest:.05,toneMapped:false,side:T.DoubleSide})),0,adBase+adH/2,0)
+put(adG,new T.Mesh(new T.PlaneGeometry(adW,adH),new T.MeshBasicMaterial({map:new T.TextureLoader().load('assets/ad-board.png',t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8}),transparent:true,alphaTest:.05,toneMapped:false,side:T.DoubleSide})),0,adBase+adH/2,0)
 for(const sx of [-2.4,2.4])pole(adG,0x7a5a46,sx,adBase/2+.05,-.08,.09,adBase+.2)
-if(AD.video){const v=document.createElement('video');Object.assign(v,{src:AD.video,muted:true,loop:true,playsInline:true,autoplay:true,crossOrigin:'anonymous'});v.setAttribute('playsinline','');v.play().catch(()=>{});addEventListener('pointerdown',()=>v.play().catch(()=>{}),{once:true})
- const vt=new T.VideoTexture(v);vt.colorSpace=T.SRGBColorSpace;const pw=adW*(1085-320)/1400,ph=adH*(564-252)/700,px=adW*((320+1085)/2/1400-.5),py=adBase+adH*(1-(252+564)/2/700)
- put(adG,new T.Mesh(new T.PlaneGeometry(pw,ph),new T.MeshBasicMaterial({map:vt,toneMapped:false})),px,py,.02)}
+const adBadge=(()=>{const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#ffffffee';x.beginPath();x.roundRect(4,6,248,52,26);x.fill();x.fillStyle='#d62976';x.font='800 26px "Pretendard","Malgun Gothic",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('▶ 인스타로 보기',128,33);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t})()
+const adVids=[]
+AD.forEach((a,i)=>{const [x0,y0,x1,y1]=a.px,pw=adW*(x1-x0)/1400,ph=adH*(y1-y0)/700,cx=adW*((x0+x1)/2/1400-.5),cy=adBase+adH*(1-(y0+y1)/2/700)
+ let mat=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})
+ if(a.video){const v=document.createElement('video');Object.assign(v,{src:a.video,muted:true,loop:true,playsInline:true,autoplay:true});v.setAttribute('playsinline','');v.play().catch(()=>{});adVids.push(v);const vt=new T.VideoTexture(v);vt.colorSpace=T.SRGBColorSpace;mat=new T.MeshBasicMaterial({map:vt,toneMapped:false})}
+ const m=put(adG,new T.Mesh(new T.PlaneGeometry(pw,ph),mat),cx,cy,.02);m.userData.adI=i
+ const bw=Math.min(pw*.9,1.25),b=put(adG,new T.Mesh(new T.PlaneGeometry(bw,bw/4),new T.MeshBasicMaterial({map:adBadge,transparent:true,toneMapped:false,depthWrite:false})),cx,cy-ph/2+bw/8+.06,.04);b.userData.adI=i})
+if(adVids.length)addEventListener('pointerdown',()=>adVids.forEach(v=>v.play().catch(()=>{})),{once:true})
 adG.traverse(o=>{if(o.isMesh)o.userData.site='ad'});sites.push(adG);blocks.push([11.4,-12.5,2.4])
-function openAd(){if(AD.link){window.open(AD.link,'_blank','noopener');if(dayCount('boriCrAd',1))setTimeout(()=>addCredits(2,'보리와냥이 광고 보러 가기 (하루 1번)'),600);return}toast('📺 곧 보리와냥이 새 소식이 이곳에 올라와요!',2800)}
+function openAd(i){const a=AD[i>=0?i:0];if(!a||!a.link)return toast('📺 곧 보리와냥이 새 소식이 이곳에 올라와요!',2800);window.open(a.link,'_blank','noopener');if(dayCount('boriCrAd',1))setTimeout(()=>addCredits(2,'보리와냥이 광고 보러 가기 (하루 1번)'),600)}
 function netCount(n){let b=document.getElementById('onlineBadge');if(!b){b=el('span',{id:'onlineBadge'});const h=document.querySelector('header'),c=h.querySelector('.crBadge');c?c.before(b):h.append(b)}b.textContent='👥 '+n}
 setTimeout(netInit,600)
 setTimeout(()=>{const c=document.getElementById('bootCover');if(c){c.classList.add('out');setTimeout(()=>c.remove(),700)}},350)
