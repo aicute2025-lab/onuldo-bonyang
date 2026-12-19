@@ -348,3 +348,6 @@ html.owner #artAdmin,html.owner #reelAdmin{display:inline-block!important}
 
 /* 제목·안내문이 글자 하나만 다음 줄로 떨어지지 않게 */
 dialog h2,dialog h3,dialog .sub,#guide .gT,#story .stBody p,#hint{word-break:keep-all;overflow-wrap:break-word}
+
+#story .stTap,#story .stDots{position:absolute!important}
+#story .stTap{bottom:64px}#story .stDots{bottom:34px}
