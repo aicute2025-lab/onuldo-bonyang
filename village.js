@@ -1002,6 +1002,7 @@ function visit(id){if(voyage)return;if(id===3)return joinQueue(mainQ);const [x,z
 function isleVisit(i){if(voyage)return;const sp=isleSpots[i];walkTo(sp.x,sp.z,sp.fn,sp.name)}
 function isleWalk(x,z){return Math.hypot(x,z+6)<28.3||Math.abs(x)<1.05&&z>20&&z<31.2}
 Array.from(q('route').children).forEach((b,i)=>b.onclick=()=>b.classList.contains('donNav')?openDonate():b.classList.contains('mapNav')?openMap():visit(i))
+;(()=>{const r=q('route'),b=r.children[2];b.hidden=false;b.textContent='⛴ 선착장 바로가기';r.insertBefore(b,r.querySelector('.donNav'))})()
 Array.from(q('isleRoute').children).forEach(b=>b.onclick=()=>{if(b.classList.contains('mapNav'))return openMap();if(b.classList.contains('donNav'))return openDonate();const i=+b.dataset.i;i===7?joinQueue(isleQ):isleVisit(i)})
 function interact(){if(voyage)return
  if(seated)return standUp()
@@ -1072,7 +1073,7 @@ canvas.onclick=e=>{if(dragged){dragged=false;return}if(voyage)return
   if(hit){const sl=hit.object.userData.slot;if(atTree){start.click();choose(sl)}else walkTo(destinations[0][0],destinations[0][1],()=>{start.click();choose(sl)},'소망나무');return}
   const site=ray.intersectObjects(sites.filter(o=>o.visible),true)[0]
   if(site&&site.object.userData.site===0){if(atTree)start.click();else walkTo(destinations[0][0],destinations[0][1],()=>start.click(),'소망나무');return}
-  if(site&&site.object.userData.site==='memo'){const w=memoG.localToWorld(new T.Vector3(0,0,3.3));return walkTo(w.x,w.z,()=>openMemo(),'메모 보드')}
+  if(site&&site.object.userData.site==='memo'){const w=memoG.localToWorld(new T.Vector3(0,0,4.2));return walkTo(w.x,w.z,()=>openMemo(),'메모 보드')}
   if(site&&site.object.userData.site==='ad')return openAd()
   else if(site&&site.object.userData.site!==undefined&&site.object.userData.site<destinations.length)return visit(site.object.userData.site)
  }
@@ -2205,14 +2206,14 @@ async function netPullPicnic(){if(!NET.ready||NET.noPicnic)return;const {data,er
 async function netPicAdd(o){if(!NET.ready||NET.noPicnic)return;const r=await NET.sb.from('picnic_items').insert({emoji:o.e}).select('id').single();if(r.data){o.id=r.data.id;netBump('picnic')}}
 
 // ═════════ 📝 BYE 2026 · HELLO 2027 메모 보드 (마을 입구 오른쪽) + 🎆 폭죽 ═════════
-const MEMO={x:20.5,z:20.5,w:9.6}/* 남동: 보리&냥이 샵(남서)과 소망나무를 사이에 두고 대칭 */,MEMO_MAX=15,MEMO_LEN=24
+const MEMO={x:15.5,z:17,w:12.5}/* 남동: 보리&냥이 샵(남서)과 소망나무를 사이에 두고 대칭 */,MEMO_MAX=15,MEMO_LEN=24
 let memos=[];try{memos=JSON.parse(localStorage.getItem('memoBoard')||'[]')}catch{}
-const memoG=group(park,MEMO.x,0,MEMO.z);memoG.rotation.y=Math.atan2(-MEMO.x,-MEMO.z)
+const memoG=group(park,MEMO.x,0,MEMO.z);memoG.rotation.y=Math.atan2(0-MEMO.x,10-MEMO.z)
 const memoCv=document.createElement('canvas');memoCv.width=1400;memoCv.height=788;const memoTex=new T.CanvasTexture(memoCv);memoTex.colorSpace=T.SRGBColorSpace;memoTex.anisotropy=8
 const memoImg=new Image();memoImg.src='assets/memo-board.png';memoImg.onload=()=>drawMemos()
 const memoH=MEMO.w*788/1400,memoMesh=put(memoG,new T.Mesh(new T.PlaneGeometry(MEMO.w,memoH),new T.MeshBasicMaterial({map:memoTex,transparent:true,alphaTest:.05,toneMapped:false,side:T.DoubleSide})),0,memoH/2-.05,0)
-memoMesh.userData.site='memo';blocks.push([MEMO.x,MEMO.z,3.4]);sites.push(memoG)
-shape(memoG,new T.CylinderGeometry(4.9,4.9,.05,40),0xe8d8c0,0,.02,-.3,1,1,.32)
+memoMesh.userData.site='memo';blocks.push([MEMO.x,MEMO.z,4.6]);sites.push(memoG)
+shape(memoG,new T.CylinderGeometry(6.4,6.4,.05,40),0xe8d8c0,0,.02,-.3,1,1,.32)
 const MEMO_COL=['#ffe08a','#ffc3d6','#c8e8ff','#d8f5c0','#fff4c2','#e6d6ff']
 function drawMemos(){const x=memoCv.getContext('2d');x.clearRect(0,0,1400,788);if(memoImg.complete&&memoImg.naturalWidth)x.drawImage(memoImg,0,0,1400,788)
  const list=memos.slice(-MEMO_MAX),cols=5,rows=3,X0=398,Y0=404,W=626,H=232,cw=W/cols,ch=H/rows
@@ -2231,7 +2232,7 @@ function fwSound(delay){try{if(!fxAc)fxAc=new (window.AudioContext||window.webki
  const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(45,t+.25);og.gain.setValueAtTime(.13,t);og.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+.32)
  for(let k=0;k<6;k++){const s=ac.createOscillator(),sg=ac.createGain(),st=t+.12+Math.random()*.5;s.type='triangle';s.frequency.value=2400+Math.random()*1800;sg.gain.setValueAtTime(.018,st);sg.gain.exponentialRampToValueAtTime(.0005,st+.12);s.connect(sg);sg.connect(ac.destination);s.start(st);s.stop(st+.14)}}catch{}}
 function fireworks(){if(mode!=='park')return;const COLS=[0xff3d6e,0xffb000,0x2f9bff,0x22c27a,0x9b5cff,0xff7a1a]
- for(let b=0;b<4;b++)setTimeout(()=>{const lp=new T.Vector3((Math.random()-.5)*7,6+Math.random()*2.5,-1.5);memoG.localToWorld(lp);const N=70,pos=new Float32Array(N*3),vel=[],col=COLS[Math.floor(Math.random()*COLS.length)]
+ for(let b=0;b<4;b++)setTimeout(()=>{const lp=new T.Vector3((Math.random()-.5)*9,7.5+Math.random()*3,-2);memoG.localToWorld(lp);const N=70,pos=new Float32Array(N*3),vel=[],col=COLS[Math.floor(Math.random()*COLS.length)]
   for(let i=0;i<N;i++){pos[i*3]=lp.x;pos[i*3+1]=lp.y;pos[i*3+2]=lp.z;const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),sp=2.4+Math.random()*1.4;vel.push(new T.Vector3(Math.sin(ph)*Math.cos(th)*sp,Math.cos(ph)*sp,Math.sin(ph)*Math.sin(th)*sp))}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));const m=new T.PointsMaterial({color:col,size:.32,map:fwDot,alphaTest:.02,transparent:true,depthWrite:false,toneMapped:false});const P=new T.Points(g,m);park.add(P);fwList.push({P,vel,t:0});fwSound(0)},b*380+Math.random()*120)}
 function fwTick(dt){for(let i=fwList.length-1;i>=0;i--){const f=fwList[i];f.t+=dt;const a=f.P.geometry.attributes.position;for(let k=0;k<f.vel.length;k++){const v=f.vel[k];v.y-=2.2*dt;v.multiplyScalar(1-dt*.9);a.array[k*3]+=v.x*dt;a.array[k*3+1]+=v.y*dt;a.array[k*3+2]+=v.z*dt}a.needsUpdate=true;f.P.material.opacity=Math.max(0,1-f.t/1.7);if(f.t>1.7){f.P.removeFromParent();f.P.geometry.dispose();f.P.material.dispose();fwList.splice(i,1)}}requestAnimationFrame(t=>{const n=performance.now();fwTick(Math.min(.05,(n-(fwTick.l||n))/1000));fwTick.l=n})}
