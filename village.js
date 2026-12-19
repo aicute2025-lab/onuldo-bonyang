@@ -1072,6 +1072,8 @@ canvas.onclick=e=>{if(dragged){dragged=false;return}if(voyage)return
   if(hit){const sl=hit.object.userData.slot;if(atTree){start.click();choose(sl)}else walkTo(destinations[0][0],destinations[0][1],()=>{start.click();choose(sl)},'소망나무');return}
   const site=ray.intersectObjects(sites.filter(o=>o.visible),true)[0]
   if(site&&site.object.userData.site===0){if(atTree)start.click();else walkTo(destinations[0][0],destinations[0][1],()=>start.click(),'소망나무');return}
+  if(site&&site.object.userData.site==='memo'){const w=memoG.localToWorld(new T.Vector3(0,0,2.6));return walkTo(w.x,w.z,()=>openMemo(),'메모 보드')}
+  if(site&&site.object.userData.site==='ad')return openAd()
   else if(site&&site.object.userData.site!==undefined&&site.object.userData.site<destinations.length)return visit(site.object.userData.site)
  }
  if(inside){let hit=ray.intersectObjects([...hits,...reels.surfaces],false)[0];if(hit){let item=hit.object.userData;return item.reel===undefined?edit(item.index):reels.open(item.reel)}}
@@ -1435,11 +1437,11 @@ function renderSnack(){q('snackSub').textContent='하나에 💎 1 크레딧 · 
    b.onclick=()=>{if(credits()<1){q('snackMsg').textContent='💎 크레딧이 부족해요. 댓글, 보리네컷, 소망 카드로 모을 수 있어요.';return}addCredits(-1);inv[id]=(inv[id]||0)+1;saveInv();q('snackMsg').textContent=e+' '+n+'을(를) 가방에 넣었어요! (💎 -1)';renderSnack()};gr.append(b)}
   L.append(gr)}}
 // ═════════ 📸 보리네컷: 무료 4컷 사진관 (캐릭터 4포즈 또는 내 카메라) ═════════
-const BX=-7.9,BZ=4.6,BOOTH_ROT=1.1   // 보리네컷 입구가 가운데 통로(가게 입구 쪽에서 보이게)를 향함
+const BX=-8.65,BZ=5.2,BOOTH_ROT=Math.PI/2   // 보리네컷 입구가 가운데 통로(가게 입구 쪽에서 보이게)를 향함
 const boothW=(lx,lz)=>{const c=Math.cos(BOOTH_ROT),sn=Math.sin(BOOTH_ROT);return [BX+lx*c+lz*sn,BZ+1-lx*sn+lz*c]}
 let photoCam=null,grabCb=null,cutFrames=[],cutColor='pink',cutLayout='strip',camStream=null
 const CUT_COLORS={pink:['#ffd6e0','#ff9fb8','#7a3b4f'],cream:['#fff3dc','#f2cf94','#6b4a2a'],sky:['#dcefff','#9ccaf2','#2f4f78'],mint:['#dff6ea','#9fdcbc','#2f6650'],night:['#2b2d52','#4c4f8a','#fff4d6'],white:['#ffffff','#f1ece6','#4a3428'],lemon:['#fffbd6','#ffe680','#6b5410'],lavender:['#f1e9ff','#cdb8f5','#4b3478'],peach:['#ffe9dc','#ffbe9c','#7a4128'],black:['#2a2a2a','#111111','#ffffff']}
-function boothDeco(M0){const M=group(M0,0,0,(-1)+1);M.rotation.y=BOOTH_ROT;const cv=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function boothDeco(M0){const M=group(M0,BX,0,BZ+1);M.rotation.y=BOOTH_ROT;const cv=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
  // 안쪽 배경 (발바닥·하트 무늬)
  const back=put(M,new T.Mesh(new T.PlaneGeometry(3.2,3.4),new T.MeshBasicMaterial({map:cv(512,544,x=>{const g=x.createLinearGradient(0,0,0,544);g.addColorStop(0,'#ffe1ea');g.addColorStop(1,'#fff6e6');x.fillStyle=g;x.fillRect(0,0,512,544);x.font='40px sans-serif';x.textAlign='center';for(let i=0;i<26;i++)x.fillText(['🐾','💗','⭐','🌷'][i%4],(i*97)%512,40+(i*61)%520)}),toneMapped:false})),0,1.7,(-1));back.userData.prod=-2;shopPicks.push(back)
  // 바깥 상자: 분홍 몸체 + 금테 + 둥근 지붕
@@ -1563,7 +1565,7 @@ const calm=(()=>{let ac=null,master,nat,windG,rainG,wet,dry,timer=null,nextBar=0
   nat=ac.createGain();nat.gain.value=0;nat.connect(ac.destination)
   const nb=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),nd=nb.getChannelData(0);let p=0;for(let i=0;i<nd.length;i++){p=p*.985+(Math.random()*2-1)*.015;nd[i]=p*3}
   windG=ac.createGain();windG.gain.value=0;windG.connect(ac.destination)
-  const wind=ac.createBufferSource();wind.buffer=nb;wind.loop=true;const wf=ac.createBiquadFilter();wf.type='lowpass';wf.frequency.value=520;const wg=ac.createGain();wg.gain.value=.35
+  const wind=ac.createBufferSource();wind.buffer=nb;wind.loop=true;const wf=ac.createBiquadFilter();wf.type='lowpass';wf.frequency.value=520;const wg=ac.createGain();wg.gain.value=.9
   const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.07;lg.gain.value=.18;lfo.connect(lg);lg.connect(wg.gain);lfo.start()
   wind.connect(wf);wf.connect(wg);wg.connect(windG);wind.start()
   // 빗소리: 잔잔한 흰 소음을 걸러 '사아아' 하게
@@ -1572,7 +1574,7 @@ const calm=(()=>{let ac=null,master,nat,windG,rainG,wet,dry,timer=null,nextBar=0
  function tone(f,t,dur,vol,type,att){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dry);g.connect(dry.rv);o.start(t);o.stop(t+dur+.1)}
  function pad(ch,t){for(const m of ch){tone(hz(m),t,9.5,.07,'sine',3);tone(hz(m)*1.003,t,9.5,.03,'triangle',3.5)}}
  function bell(m,t){tone(hz(m),t,3.2,.16,'triangle',.01);tone(hz(m)*2,t,1.4,.04,'sine',.01)}
- const crickets=[{f:4300,pan:-.6,vol:.05},{f:4720,pan:.5,vol:.04},{f:3950,pan:.1,vol:.028},{f:5100,pan:-.2,vol:.022}]
+ const crickets=[{f:4300,pan:-.6,vol:.08},{f:4720,pan:.5,vol:.065},{f:3950,pan:.1,vol:.045},{f:5100,pan:-.2,vol:.035}]
  function chirp(c,t){const pn=ac.createStereoPanner?ac.createStereoPanner():null,n=2+Math.floor(Math.random()*3)
   for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),st=t+i*.055;o.type='sine';o.frequency.value=c.f*(1+(Math.random()-.5)*.01)
    g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(c.vol,st+.008);g.gain.linearRampToValueAtTime(0,st+.035)
@@ -1590,7 +1592,7 @@ const calm=(()=>{let ac=null,master,nat,windG,rainG,wet,dry,timer=null,nextBar=0
   if((m||n)&&!timer){nextBar=Math.max(nextBar,t+.1);nextChirp=Math.max(nextChirp,t+.2);timer=setInterval(tick,250);tick()}
   if(!m&&!n&&timer){const tt=timer;setTimeout(()=>{if(!(on&&(lv.m||lv.n))){clearInterval(tt);if(timer===tt)timer=null}},2800)}}
  const wake=()=>{if(on&&(lv.m||lv.n||lv.w||lv.r)){if(!ac)init();if(ac.state!=='running')ac.resume().catch(()=>{});apply()}}
- addEventListener('pointerdown',wake,{passive:true});addEventListener('keydown',wake)
+ for(const ev of ['click','touchend','keydown'])addEventListener(ev,wake,{passive:true});addEventListener('pointerdown',wake,{passive:true});addEventListener('keydown',wake)
  return {set(m,n,w=0,r=0){lv={m,n,w,r};apply()},toggle(){on=!on;try{localStorage.setItem('calmMusic2',on?'on':'off')}catch{}apply();return on},get on(){return on}}})()
 const musicBtn=document.createElement('button');musicBtn.hidden=true;q('talk').before(musicBtn)
 const musicLabel=()=>musicBtn.textContent=calm.on?'🔊 소리 ON':'🔇 소리 OFF'
@@ -1601,7 +1603,7 @@ const warpBtn=document.createElement('button');warpBtn.hidden=!(TEST_OPEN&&isOwn
 const warpLabel=m=>warpBtn.textContent=m==='park'?'🧪 오늘도 바로가기':'🧪 마을 바로가기'
 warpBtn.onclick=()=>{if(voyage)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());const toIsle=mode==='park';fadeThen(()=>toIsle?setMode('isle',[0,22.4,0]):setMode('park'),toIsle?'오늘도':'마을')}
 warpLabel(mode)
-function musicFor(m){try{warpLabel(m)}catch{}const out=m==='park'||m==='isle',wx=typeof weatherNow==='string'?weatherNow:'clear';calm.set(m==='mem'?.55:0,m==='isle'?.6:0,m==='isle'?.6:m==='park'?(wx==='snow'?.7:.5):0,out&&wx==='rain'?.55:0)}
+function musicFor(m){try{warpLabel(m)}catch{}const out=m==='park'||m==='isle',wx=typeof weatherNow==='string'?weatherNow:'clear';calm.set(m==='mem'?.8:m==='park'?.32:0,m==='isle'?.8:0,m==='isle'?.6:m==='park'?(wx==='snow'?.7:.5):0,out&&wx==='rain'?.55:0)}
 function fadeThen(fn,label){const f=q('fade');f.querySelector('span').textContent=label||(onIsle||inHall?'오늘도':'마을');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),150)},700)}
 // ═════════ 🎈 놀이터 풍선 띄우기 · 하루 100개 한정 · 1시간 동안 하늘에 · 메모 10자 ═════════
 const BAL_COST=3,BAL_LIFE=36e5,BAL_DAY_MAX=100,BAL_COLORS=[['#ff6b8a','분홍'],['#ffd166','노랑'],['#7ec8f2','하늘'],['#9be3b0','민트'],['#c8a6ff','보라'],['#ffa66b','주황'],['#ffffff','하양']]
@@ -1964,7 +1966,7 @@ async function netInit(){try{
   setInterval(()=>netPullAll(false),45000)
  }catch(e){console.warn('함께 쓰는 마을 연결 실패',e)}}
 function netBump(what){try{NET.ch&&NET.ch.send({type:'broadcast',event:'refresh',payload:{what}})}catch{}}
-async function netPullAll(first){await Promise.allSettled([netTvPull(),netPullPicnic(),netPullStars(first),netPullBalloons(),netPullAltar(),netPullWishes(first),netPullArt(first),netPullNiches(first)])}
+async function netPullAll(first){await Promise.allSettled([netTvPull(),netPullPicnic(),netPullMemos(),netPullStars(first),netPullBalloons(),netPullAltar(),netPullWishes(first),netPullArt(first),netPullNiches(first)])}
 async function netDel(table,id,what){if(!NET.ready||!id)return;const {error}=await NET.sb.from(table).delete().eq('id',id);if(!error)netBump(what)}
 async function netUpload(dataUrl){const blob=await (await fetch(dataUrl)).blob(),path=NET.uid+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg'
  const {error}=await NET.sb.storage.from('photos').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false});if(error)throw error
@@ -2076,7 +2078,7 @@ function remTick(){const now=performance.now()/1000
  requestAnimationFrame(remTick)}
 function netLive(){const ch=NET.ch=NET.sb.channel('onuldo-village',{config:{presence:{key:NET.uid},broadcast:{self:false}}})
  ch.on('broadcast',{event:'pos'},({payload:p})=>{if(!p||p.id===NET.uid)return;const R=REM[p.id]||remMake(p.id);R.tx=p.x;R.tz=p.z;R.meta.m=p.m;R.seen=Date.now();if(!R.placed){R.g.position.set(p.x,0,p.z);R.placed=true}})
- ch.on('broadcast',{event:'refresh'},({payload:p})=>{const f={stars:netPullStars,balloons:netPullBalloons,altar:netPullAltar,wishes:netPullWishes,art:netPullArt,niches:netPullNiches,tv:netTvPull,picnic:netPullPicnic}[p&&p.what];f&&f(false)})
+ ch.on('broadcast',{event:'refresh'},({payload:p})=>{const f={stars:netPullStars,balloons:netPullBalloons,altar:netPullAltar,wishes:netPullWishes,art:netPullArt,niches:netPullNiches,tv:netTvPull,picnic:netPullPicnic,memo:netPullMemos}[p&&p.what];f&&f(false)})
  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState(),alive=new Set()
   for(const id in st){if(id===NET.uid)continue;alive.add(id);const meta=st[id][st[id].length-1]||{};const R=REM[id]||remMake(id),old=JSON.stringify(R.meta)
    R.meta={...R.meta,...meta};R.seen=Date.now();if(meta.x!=null&&!R.placed){R.tx=meta.x;R.tz=meta.z;R.g.position.set(meta.x,0,meta.z);R.placed=true}
@@ -2198,6 +2200,62 @@ try{picnic=JSON.parse(localStorage.getItem('picnicItems')||'[]')}catch{};drawPic
 async function netPullPicnic(){if(!NET.ready||NET.noPicnic)return;const {data,error}=await NET.sb.from('picnic_items').select('id,emoji,created_at').gt('created_at',new Date(Date.now()-PIC_LIFE).toISOString()).order('created_at');if(error){if(/picnic_items|relation/.test(error.message||''))NET.noPicnic=true;return}
  picnic=data.map(r=>({id:r.id,e:r.emoji,at:tsOf(r.created_at)}));savePic();drawPicnic();if(q('picDlg').open)renderPicnic()}
 async function netPicAdd(o){if(!NET.ready||NET.noPicnic)return;const r=await NET.sb.from('picnic_items').insert({emoji:o.e}).select('id').single();if(r.data){o.id=r.data.id;netBump('picnic')}}
+
+// ═════════ 📝 BYE 2026 · HELLO 2027 메모 보드 (마을 입구 오른쪽) + 🎆 폭죽 ═════════
+const MEMO={x:9.2,z:13.6,w:7.2},MEMO_MAX=15,MEMO_LEN=24
+let memos=[];try{memos=JSON.parse(localStorage.getItem('memoBoard')||'[]')}catch{}
+const memoG=group(park,MEMO.x,0,MEMO.z);memoG.rotation.y=-.38
+const memoCv=document.createElement('canvas');memoCv.width=1400;memoCv.height=788;const memoTex=new T.CanvasTexture(memoCv);memoTex.colorSpace=T.SRGBColorSpace;memoTex.anisotropy=8
+const memoImg=new Image();memoImg.src='assets/memo-board.png';memoImg.onload=()=>drawMemos()
+const memoH=MEMO.w*788/1400,memoMesh=put(memoG,new T.Mesh(new T.PlaneGeometry(MEMO.w,memoH),new T.MeshBasicMaterial({map:memoTex,transparent:true,alphaTest:.05,toneMapped:false,side:T.DoubleSide})),0,memoH/2-.05,0)
+memoMesh.userData.site='memo';blocks.push([MEMO.x,MEMO.z,2.6]);sites.push(memoG)
+shape(memoG,new T.CylinderGeometry(3.7,3.7,.05,40),0xe8d8c0,0,.02,-.3,1,1,.32)
+const MEMO_COL=['#ffe08a','#ffc3d6','#c8e8ff','#d8f5c0','#fff4c2','#e6d6ff']
+function drawMemos(){const x=memoCv.getContext('2d');x.clearRect(0,0,1400,788);if(memoImg.complete&&memoImg.naturalWidth)x.drawImage(memoImg,0,0,1400,788)
+ const list=memos.slice(-MEMO_MAX),cols=5,rows=3,X0=398,Y0=404,W=626,H=232,cw=W/cols,ch=H/rows
+ list.forEach((m,i)=>{const c=i%cols,r=Math.floor(i/cols),cx=X0+c*cw+cw/2+((i*37)%9-4),cy=Y0+r*ch+ch/2+((i*53)%7-3),w=cw-14,h=ch-10,rot=((i*29)%9-4)*.012
+  x.save();x.translate(cx,cy);x.rotate(rot);x.shadowColor='#0003';x.shadowBlur=6;x.shadowOffsetY=3;x.fillStyle=MEMO_COL[i%MEMO_COL.length];x.fillRect(-w/2,-h/2,w,h);x.shadowColor='transparent'
+  x.fillStyle=['#ff6b8a','#5aa9e6','#ffb648','#7cc47c'][i%4];x.beginPath();x.arc(0,-h/2+8,5,0,Math.PI*2);x.fill()
+  x.fillStyle='#4a3020';x.textAlign='center';x.font='700 17px "Pretendard","Malgun Gothic",sans-serif';const t=String(m.body||''),half=Math.ceil(t.length/2),L=t.length>11?[t.slice(0,half),t.slice(half)]:[t]
+  L.forEach((l,k)=>x.fillText(l,0,-4+k*20-(L.length-1)*10,w-10));x.font='600 12px "Pretendard","Malgun Gothic",sans-serif';x.fillStyle='#8a6a52';x.fillText('- '+(m.nick||'이웃'),0,h/2-7,w-10);x.restore()})
+ memoTex.needsUpdate=true}
+drawMemos()
+// 🎆 폭죽: 보드 뒤에서 퐁퐁 (메모가 붙을 때)
+const fwList=[],fwDot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.35,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();let fxAc=null
+function fwSound(delay){try{if(!fxAc)fxAc=new (window.AudioContext||window.webkitAudioContext)();const ac=fxAc;if(ac.state==='suspended')ac.resume();let on=true;try{on=localStorage.getItem('calmMusic2')!=='off'}catch{}if(!on)return
+ const t=ac.currentTime+delay,len=ac.sampleRate*.9,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)
+ const n=ac.createBufferSource();n.buffer=b;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.9);n.connect(f);f.connect(g);g.connect(ac.destination);n.start(t)
+ const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(45,t+.25);og.gain.setValueAtTime(.13,t);og.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+.32)
+ for(let k=0;k<6;k++){const s=ac.createOscillator(),sg=ac.createGain(),st=t+.12+Math.random()*.5;s.type='triangle';s.frequency.value=2400+Math.random()*1800;sg.gain.setValueAtTime(.018,st);sg.gain.exponentialRampToValueAtTime(.0005,st+.12);s.connect(sg);sg.connect(ac.destination);s.start(st);s.stop(st+.14)}}catch{}}
+function fireworks(){if(mode!=='park')return;const COLS=[0xff3d6e,0xffb000,0x2f9bff,0x22c27a,0x9b5cff,0xff7a1a]
+ for(let b=0;b<4;b++)setTimeout(()=>{const lp=new T.Vector3((Math.random()-.5)*5.5,4.8+Math.random()*2.2,-1.2);memoG.localToWorld(lp);const N=70,pos=new Float32Array(N*3),vel=[],col=COLS[Math.floor(Math.random()*COLS.length)]
+  for(let i=0;i<N;i++){pos[i*3]=lp.x;pos[i*3+1]=lp.y;pos[i*3+2]=lp.z;const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),sp=2.4+Math.random()*1.4;vel.push(new T.Vector3(Math.sin(ph)*Math.cos(th)*sp,Math.cos(ph)*sp,Math.sin(ph)*Math.sin(th)*sp))}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));const m=new T.PointsMaterial({color:col,size:.32,map:fwDot,alphaTest:.02,transparent:true,depthWrite:false,toneMapped:false});const P=new T.Points(g,m);park.add(P);fwList.push({P,vel,t:0});fwSound(0)},b*380+Math.random()*120)}
+function fwTick(dt){for(let i=fwList.length-1;i>=0;i--){const f=fwList[i];f.t+=dt;const a=f.P.geometry.attributes.position;for(let k=0;k<f.vel.length;k++){const v=f.vel[k];v.y-=2.2*dt;v.multiplyScalar(1-dt*.9);a.array[k*3]+=v.x*dt;a.array[k*3+1]+=v.y*dt;a.array[k*3+2]+=v.z*dt}a.needsUpdate=true;f.P.material.opacity=Math.max(0,1-f.t/1.7);if(f.t>1.7){f.P.removeFromParent();f.P.geometry.dispose();f.P.material.dispose();fwList.splice(i,1)}}requestAnimationFrame(t=>{const n=performance.now();fwTick(Math.min(.05,(n-(fwTick.l||n))/1000));fwTick.l=n})}
+fwTick.l=performance.now();requestAnimationFrame(()=>fwTick(0))
+document.body.append(el('dialog',{id:'memoDlg',className:'menuDlg'},el('h3',{},'🎉 BYE 2026 · HELLO 2027'),el('p',{className:'sub',textContent:'2026년에게 인사하고, 2027년에게 한마디 남겨 주세요. 보드에 메모로 붙어요. (최근 15장)'}),el('div',{id:'memoBody'}),el('button',{type:'button',id:'memoClose',textContent:'닫기'})))
+q('memoClose').onclick=()=>q('memoDlg').close()
+function openMemo(){const B=q('memoBody');B.replaceChildren();let nick='이웃';try{nick=localStorage.getItem('onuldoNick')||'이웃'}catch{}
+ const bd=el('input',{maxLength:MEMO_LEN,placeholder:'예: 2027년엔 매일 산책하자! ('+MEMO_LEN+'자까지)'}),nk=el('input',{maxLength:10,value:nick,placeholder:'닉네임'}),msg=el('p',{className:'sub'}),go=el('button',{type:'button',className:'go',textContent:'📝 메모 붙이기'})
+ go.onclick=async()=>{const t=bd.value.trim();if(!t)return msg.textContent='남기고 싶은 말을 적어 주세요.';if(!dayCount('boriMemoDay',5))return msg.textContent='메모는 하루에 5장까지 붙일 수 있어요.';const m={nick:(nk.value.trim()||'이웃').slice(0,10),body:t.slice(0,MEMO_LEN),at:Date.now()};try{localStorage.setItem('onuldoNick',m.nick)}catch{}
+  memos.push(m);memos=memos.slice(-40);saveMemos();drawMemos();q('memoDlg').close();fireworks();toast('🎆 메모를 붙였어요! 2027년에도 함께해요',3000);netMemoAdd(m)}
+ const ul=el('div',{className:'tvMine'});for(const m of memos.slice(-6).reverse())ul.append(el('div',{className:'tvRow'},el('span',{className:'tvSt',textContent:m.nick||'이웃'}),el('span',{className:'tvTx',textContent:m.body})))
+ B.append(bd,nk,go,msg);if(memos.length)B.append(el('b',{textContent:'최근 메모'}),ul);q('memoDlg').showModal()}
+const saveMemos=()=>{try{localStorage.setItem('memoBoard',JSON.stringify(memos))}catch{}}
+async function netPullMemos(){if(!NET.ready||NET.noMemo)return;const {data,error}=await NET.sb.from('memos').select('id,nick,body,created_at').order('created_at',{ascending:false}).limit(40);if(error){if(/memos|relation/.test(error.message||''))NET.noMemo=true;return}
+ const next=data.reverse().map(r=>({id:r.id,nick:r.nick,body:r.body,at:tsOf(r.created_at)})),fresh=NET.memoSeen&&next.some(m=>!memos.some(o=>o.id===m.id));memos=next;NET.memoSeen=true;saveMemos();drawMemos();if(fresh)fireworks()}
+async function netMemoAdd(m){if(!NET.ready||NET.noMemo)return;const r=await NET.sb.from('memos').insert({nick:m.nick,body:m.body}).select('id').single();if(r.data){m.id=r.data.id;saveMemos();netBump('memo')}}
+// ═════════ 📺 광고 전광판 (선착장 가는 길 오른쪽) · 인스타그램 연결 ═════════
+const AD={video:'',link:''}   // ← video: 'assets/ad.mp4' 처럼 영상 파일, link: 인스타그램 게시물 주소
+const adG=group(park,11.4,0,-12.5);adG.rotation.y=Math.atan2(2-11.4,-8-(-12.5))
+const adW=6.4,adH=adW*700/1400,adBase=1.1
+const adMesh=put(adG,new T.Mesh(new T.PlaneGeometry(adW,adH),new T.MeshBasicMaterial({map:new T.TextureLoader().load('assets/ad-board.png',t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8}),transparent:true,alphaTest:.05,toneMapped:false,side:T.DoubleSide})),0,adBase+adH/2,0)
+for(const sx of [-2.4,2.4])pole(adG,0x7a5a46,sx,adBase/2+.05,-.08,.09,adBase+.2)
+if(AD.video){const v=document.createElement('video');Object.assign(v,{src:AD.video,muted:true,loop:true,playsInline:true,autoplay:true,crossOrigin:'anonymous'});v.setAttribute('playsinline','');v.play().catch(()=>{});addEventListener('pointerdown',()=>v.play().catch(()=>{}),{once:true})
+ const vt=new T.VideoTexture(v);vt.colorSpace=T.SRGBColorSpace;const pw=adW*(1085-320)/1400,ph=adH*(564-252)/700,px=adW*((320+1085)/2/1400-.5),py=adBase+adH*(1-(252+564)/2/700)
+ put(adG,new T.Mesh(new T.PlaneGeometry(pw,ph),new T.MeshBasicMaterial({map:vt,toneMapped:false})),px,py,.02)}
+adG.traverse(o=>{if(o.isMesh)o.userData.site='ad'});sites.push(adG);blocks.push([11.4,-12.5,2.4])
+function openAd(){if(AD.link){window.open(AD.link,'_blank','noopener');return}toast('📺 곧 보리와냥이 새 소식이 이곳에 올라와요!',2800)}
 function netCount(n){let b=document.getElementById('onlineBadge');if(!b){b=el('span',{id:'onlineBadge'});const h=document.querySelector('header'),c=h.querySelector('.crBadge');c?c.before(b):h.append(b)}b.textContent='👥 '+n}
 setTimeout(netInit,600)
 setTimeout(()=>{const c=document.getElementById('bootCover');if(c){c.classList.add('out');setTimeout(()=>c.remove(),700)}},350)
