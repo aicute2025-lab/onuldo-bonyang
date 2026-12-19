@@ -334,3 +334,12 @@ html.owner #artAdmin,html.owner #reelAdmin{display:inline-block!important}
 .picGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
 .picGrid button{display:grid;gap:2px;padding:8px 4px;background:#fff;border:1px solid #efe4d2;box-shadow:none;text-align:center}
 .picGrid .emo{font-size:26px}.picGrid small{font-size:11px;color:#7a5a44}
+
+/* 숨김 속성이 display 규칙에 밀리지 않게 (보리네컷 📸 아이콘이 남아 따라다니던 문제) */
+[hidden]{display:none!important}
+#toast{position:fixed!important;z-index:2147483600}
+.crPop{position:fixed;z-index:2147483601;transform:translateX(-50%);padding:7px 13px;border-radius:16px;font:700 13px/1.2 "Pretendard","Malgun Gothic",sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px #2a1a3a33;animation:crPop 2.6s ease forwards}
+.crPop.minus{background:#3b2f6e;color:#fff}.crPop.plus{background:#fff3c4;color:#6b4a10}
+@keyframes crPop{0%{opacity:0;margin-top:-6px}12%{opacity:1;margin-top:4px}75%{opacity:1}100%{opacity:0;margin-top:18px}}
+.crBump{animation:crBump .5s ease}
+@keyframes crBump{0%,100%{transform:scale(1)}40%{transform:scale(1.18)}}

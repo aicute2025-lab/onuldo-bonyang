@@ -513,7 +513,9 @@ q('exhibit').onclick=async()=>{if(!draft)return q('msg').textContent='전시할 
 // ═════════ 크레딧 · 관리자 · 작품 반응 (추억미술관) ═════════
 const CR_KEY='boriCredits'
 const credits=()=>{try{return +localStorage.getItem(CR_KEY)||0}catch{return 0}}
-function addCredits(n,why){const v=Math.max(0,credits()+n);try{localStorage.setItem(CR_KEY,v)}catch{}crBtn.textContent='💎 '+v;if(n>0&&why)setTimeout(()=>toast('💎 +'+n+' 크레딧 · '+why,3000),400)}
+function addCredits(n,why){const v=Math.max(0,credits()+n);try{localStorage.setItem(CR_KEY,v)}catch{}crBtn.textContent='💎 '+v;if(n)crPop(n,v);if(n>0&&why)setTimeout(()=>toast('💎 +'+n+' 크레딧 · '+why,3000),400)}
+// 💎 크레딧이 늘거나 줄면 배지 옆에 「-3 💎」 말풍선이 떠올라요 (창이 열려 있어도 보이게)
+function crPop(n,v){try{const r=crBtn.getBoundingClientRect(),b=document.createElement('div');b.className='crPop '+(n<0?'minus':'plus');b.textContent=(n<0?'💎 −'+(-n)+' 사용':'💎 +'+n)+' · 남은 '+v;b.style.left=(r.left+r.width/2)+'px';b.style.top=(r.bottom+6)+'px';onTop(b);setTimeout(()=>b.remove(),2600);crBtn.classList.remove('crBump');void crBtn.offsetWidth;crBtn.classList.add('crBump')}catch{}}
 const crBtn=document.createElement('button');crBtn.className='crBadge';document.querySelector('header').append(crBtn)
 crBtn.onclick=()=>{q('crList').replaceChildren(...[['첫 방문 선물','+20 (한 번)'],['하루 첫 방문','+5'],['작품에 댓글 달기 (하루 최대 5)','+1 / 개'],['보리네컷 찍고 저장 (하루 1번)','+10'],['소망나무에 카드 달기 (하루 최대 3)','+3'],['하늘 우체국에 편지 보내기','+2'],['별의 언덕에 별 띄우기','+1'],['미술관 액자에 작품 걸기','-5 (3일간)'],['미술관 이젤에 작품 걸기','-10 (3일간)']].map(([a,b])=>el('li',{},el('span',{textContent:a}),el('b',{textContent:b}))));q('crNow').textContent='지금 가진 크레딧: 💎 '+credits();q('crDlg').showModal()}
 function dayCount(k,max){try{const d=new Date().toDateString(),v=JSON.parse(localStorage.getItem(k)||'{}');if(v.d!==d){v.d=d;v.n=0}if(v.n>=max)return false;v.n++;localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
@@ -1082,7 +1084,8 @@ const getTk=d=>{const t=rawTk(d);return t&&Date.now()-t.at<VALID?t:null},expired
 const fmtT=ms=>new Date(ms).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})
 function leftT(t){const m=Math.max(0,t.at+VALID-Date.now())/6e4,d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?d+'일 '+h+'시간':h?h+'시간 '+Math.floor(m%60)+'분':Math.ceil(m)+'분'}
 const tkDir=()=>onIsle?'park':'isle'
-function toast(msg,ms=2800){const el=q('toast');el.textContent=msg;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,ms)}
+function onTop(e){const d=[...document.querySelectorAll('dialog[open]')].pop();(d||document.body).append(e);if(d)d.addEventListener('close',()=>{if(e.parentElement===d)document.body.append(e)},{once:true})}
+function toast(msg,ms=2800){const el=q('toast');onTop(el);el.textContent=msg;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,ms)}
 // 오늘도 → 마을로 페리 티켓 (그림 위에 그때그때 정보를 적는다)
 const retImg=new Image();retImg.src='assets/ticket-return.png';const goImg=new Image();goImg.src='assets/ticket-go.png'
 const SHIP='보리냥 1호',seatOf=tk=>tk?(tk.seat||'B-'+String((tk.no||1)*7%40+1).padStart(2,'0')):''
