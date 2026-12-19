@@ -172,7 +172,7 @@ q('wishForm').addEventListener('submit',e=>{const cur=[...document.querySelector
  wishTry={cur,isNew:!all[cur]}},true)
 q('wishForm').addEventListener('submit',()=>{
  if(!q('statusLine').textContent.startsWith('★'))return
- if(wishTry){try{localStorage.setItem('myWishSlot',String(wishTry.cur))}catch{}netWishSave(wishTry.cur);if(wishTry.isNew&&dayCount('boriCrWish',1))addCredits(3,'소망 카드 달기')}wishTry=null
+ if(wishTry){try{localStorage.setItem('myWishSlot',String(wishTry.cur))}catch{}netWishSave(wishTry.cur);if(dayCount('boriCrWish2',1))addCredits(2,'소망 카드 달기 (하루 1번)')}wishTry=null
  refresh();q('wishes').close()
 })
 
@@ -517,10 +517,10 @@ function addCredits(n,why){const v=Math.max(0,credits()+n);try{localStorage.setI
 // 💎 크레딧이 늘거나 줄면 배지 옆에 「-3 💎」 말풍선이 떠올라요 (창이 열려 있어도 보이게)
 function crPop(n,v){try{const r=crBtn.getBoundingClientRect(),b=document.createElement('div');b.className='crPop '+(n<0?'minus':'plus');b.textContent=(n<0?'💎 −'+(-n)+' 사용':'💎 +'+n)+' · 남은 '+v;b.style.left=(r.left+r.width/2)+'px';b.style.top=(r.bottom+6)+'px';onTop(b);setTimeout(()=>b.remove(),2600);crBtn.classList.remove('crBump');void crBtn.offsetWidth;crBtn.classList.add('crBump')}catch{}}
 const crBtn=document.createElement('button');crBtn.className='crBadge';document.querySelector('header').append(crBtn)
-crBtn.onclick=()=>{q('crList').replaceChildren(...[['첫 방문 선물','+20 (한 번)'],['하루 첫 방문','+5'],['작품에 댓글 달기 (하루 최대 5)','+1 / 개'],['보리네컷 찍고 저장 (하루 1번)','+10'],['소망나무에 카드 달기 (하루 최대 3)','+3'],['하늘 우체국에 편지 보내기','+2'],['별의 언덕에 별 띄우기','+1'],['미술관 액자에 작품 걸기','-5 (3일간)'],['미술관 이젤에 작품 걸기','-10 (3일간)']].map(([a,b])=>el('li',{},el('span',{textContent:a}),el('b',{textContent:b}))));q('crNow').textContent='지금 가진 크레딧: 💎 '+credits();q('crDlg').showModal()}
+crBtn.onclick=()=>{q('crList').replaceChildren(...[['첫 방문 선물','+30 (한 번)'],['하루 첫 방문','+5'],['소망나무에 카드 달기 (하루 1번)','+2'],['그네 · 미끄럼틀 타기 (하루 최대 6)','+2 / 번'],['작품에 댓글 달기 (하루 최대 5)','+1 / 개'],['보리네컷 찍고 저장 (하루 1번)','+10'],['하늘 우체국에 편지 보내기','+2'],['별의 언덕에 별 띄우기','+1'],['선착장 승선권 발권','-2'],['간식 코너 간식','-1'],['꽃 · 기념품','-1 ~ -3'],['놀이터 풍선 띄우기','-3'],['미술관 액자에 작품 걸기','-5 (3일간)'],['미술관 이젤에 작품 걸기','-10 (3일간)'],['📺 오늘도 채널 사연','-20']].map(([a,b])=>el('li',{},el('span',{textContent:a}),el('b',{textContent:b}))));q('crNow').textContent='지금 가진 크레딧: 💎 '+credits();q('crDlg').showModal()}
 function dayCount(k,max){try{const d=new Date().toDateString(),v=JSON.parse(localStorage.getItem(k)||'{}');if(v.d!==d){v.d=d;v.n=0}if(v.n>=max)return false;v.n++;localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
-;(()=>{let first=false,today=new Date().toDateString();try{first=localStorage.getItem('boriCrInit')!=='1';if(first){localStorage.setItem('boriCrInit','1');localStorage.setItem(CR_KEY,(credits()+20))}crBtn.textContent='💎 '+credits()
- if(localStorage.getItem('boriCrDay')!==today){localStorage.setItem('boriCrDay',today);addCredits(5,first?'첫 방문 선물 20 + 오늘의 방문 5':'오늘의 방문 보상')}else if(first)setTimeout(()=>toast('💎 +20 크레딧 · 첫 방문 선물',3000),400)}catch{}})()
+;(()=>{let first=false,today=new Date().toDateString();try{first=localStorage.getItem('boriCrInit')!=='1';if(first){localStorage.setItem('boriCrInit','1');localStorage.setItem(CR_KEY,(credits()+30))}crBtn.textContent='💎 '+credits()
+ if(localStorage.getItem('boriCrDay')!==today){localStorage.setItem('boriCrDay',today);addCredits(5,first?'첫 방문 선물 30 + 오늘의 방문 5':'오늘의 방문 보상')}else if(first)setTimeout(()=>toast('💎 +30 크레딧 · 첫 방문 선물',3000),400)}catch{}})()
 function onceToday(k){try{const d=new Date().toDateString();if(localStorage.getItem(k)===d)return false;localStorage.setItem(k,d);return true}catch{return false}}
 // 관리자(주인) 모드: 영상 갤러리 올리기 · 작품 승인
 const isAdmin=()=>sessionStorage.getItem('boriAdmin')==='1'
@@ -1120,15 +1120,17 @@ function openBooth(){const dir=tkDir(),tk=getTk(dir),open=saleOpen()
   :open?(dir==='isle'?'어서 오세요! 오늘은 누구를 만나러 가시나요?':'오늘도 잘 다녀가셨나요? 마을로 돌아가는 승선권이에요.')
   :'지금은 매표 시간이 아니에요. 승선권은 09:00~18:00에만 살 수 있어요. 미리 사 둔 승선권이 있으면 밤에도 배를 탈 수 있어요.'
  if(tk)q('boothNote').textContent='승선권을 가지고 있어요. '+fmtT(tk.at+VALID)+'까지 ('+leftT(tk)+' 남음) 언제든 배를 탈 수 있어요.'
- else if(open)q('boothNote').textContent+=' 승선권은 발권 후 3일 안에 타야 해요.'+(TEST_OPEN?' (테스트 기간이라 지금은 언제든 발권돼요)':'')
+ else if(open)q('boothNote').textContent+=' 승선권은 💎 '+TK_COST+' 크레딧이고, 발권 후 3일 안에 타야 해요.'+(TEST_OPEN?' (테스트 기간이라 지금은 언제든 발권돼요)':'')
  q('boothMsg').textContent='';q('boothBuy').hidden=!!tk||!open;q('boothSave').hidden=q('boothGo').hidden=!tk
  q('passName').hidden=!!tk||!open;if(!q('passName').value)try{q('passName').value=localStorage.getItem('onuldoNick')||''}catch{}
  drawPass(dir,tk,open);q('booth').showModal()}
 q('passName').oninput=()=>drawPass(tkDir(),null,saleOpen())
+const TK_COST=2
 q('boothBuy').onclick=()=>{const dir=tkDir();if(!saleOpen()||getTk(dir))return
+ if(credits()<TK_COST){q('boothMsg').textContent='💎 크레딧이 부족해요. 승선권은 💎 '+TK_COST+' 크레딧이에요. (지금 '+credits()+')';return}
  const name=q('passName').value.trim();if(!name){q('boothMsg').textContent='탑승객 이름(별명)을 적어 주세요.';q('passName').focus();return}
  let no=1;try{no=(+localStorage.getItem('onuldoPassNo')||0)+1;localStorage.setItem('onuldoPassNo',no);localStorage.setItem('onuldoNick',name);localStorage.setItem(TKEY[dir],JSON.stringify({at:Date.now(),no,name,seat:'B-'+String(no*7%40+1).padStart(2,'0')}))}catch{}
- openBooth();q('boothMsg').textContent='🎫 발권 완료! 이제 선착장으로 가서 배에 오르세요.'}
+ addCredits(-TK_COST);openBooth();q('boothMsg').textContent='🎫 발권 완료! (💎 -'+TK_COST+') 이제 선착장으로 가서 배에 오르세요.'}
 const savePass=cv=>cv.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='오늘도-승선권.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)})
 q('boothSave').onclick=()=>savePass(q('passCanvas'))
 q('boothGo').onclick=()=>{q('booth').close();onIsle?isleVisit(0):visit(2)}
@@ -1202,12 +1204,13 @@ function playVisit(what){if(what==='story'||what==='donors'){const b=BOARD;retur
  if(what==='balloon'){const f=playG.localToWorld(new T.Vector3(-2.9,0,5.3));return walkTo(f.x,f.z,()=>openBalloon(),'풍선 가게')}
  if(what==='slide'){const a=playG.localToWorld(new T.Vector3(2.8,0,.0));return walkTo(a.x,a.z,()=>rideSlide(),'미끄럼틀')}
  const i=what==='swing1'?1:0,f=playG.localToWorld(new T.Vector3(i?.7:-.7,0,-.4));walkTo(f.x,f.z,()=>rideSwing(i),'그네')}
-function rideSwing(i){leaveQueue();standUp();const sw=swings[i];playG.updateMatrixWorld(true);const off=playG.localToWorld(new T.Vector3(i?.7:-.7,0,-.3)),fw=playG.localToWorld(new T.Vector3(0,0,1)).sub(playG.getWorldPosition(new T.Vector3())).normalize()
+function playCredit(what){setTimeout(()=>{if(dayCount('boriCrPlay',3))addCredits(2,what+' (하루 최대 6)');else toast('🎠 오늘 놀이터 크레딧은 다 받았어요. (하루 최대 💎 6)',2600)},1400)}
+function rideSwing(i){leaveQueue();standUp();playCredit('그네 타기');const sw=swings[i];playG.updateMatrixWorld(true);const off=playG.localToWorld(new T.Vector3(i?.7:-.7,0,-.3)),fw=playG.localToWorld(new T.Vector3(0,0,1)).sub(playG.getWorldPosition(new T.Vector3())).normalize()
  seated={kind:'swing',ox:off.x,oz:off.z,x:off.x,z:off.z,msg:'🎠 그네 타는 중… 신나요! · 움직이면 내려요',t0:clock.elapsedTime,
   tick(dt,t){const k=Math.min(1,(t-this.t0)/2.5);sw.pv.rotation.x=Math.sin((t-this.t0)*2.3)*.62*k;sw.seat.getWorldPosition(_pw);pos.set(_pw.x,_pw.y+.03,_pw.z);dog.position.set(off.x+fw.z*1.2,0,off.z-fw.x*1.2)},
   onEnd(){sw.pv.rotation.x=0}}
  target=null;goal=null;held.clear();hero.rotation.y=Math.atan2(-fw.x,-fw.z);avatar.sit('edge',.0,fw.clone());toast(seated.msg,2600)}
-function rideSlide(){leaveQueue();standUp();playG.updateMatrixWorld(true);const top=playG.localToWorld(new T.Vector3(2.8,1.86,1.15)),bot=playG.localToWorld(new T.Vector3(2.8,.08,3.75)),end=playG.localToWorld(new T.Vector3(2.8,0,4.6)),dir=bot.clone().sub(top).setY(0).normalize()
+function rideSlide(){leaveQueue();standUp();playCredit('미끄럼틀 타기');playG.updateMatrixWorld(true);const top=playG.localToWorld(new T.Vector3(2.8,1.86,1.15)),bot=playG.localToWorld(new T.Vector3(2.8,.08,3.75)),end=playG.localToWorld(new T.Vector3(2.8,0,4.6)),dir=bot.clone().sub(top).setY(0).normalize()
  seated={kind:'slide',ox:end.x,oz:end.z,msg:'🛝 슝~ 미끄럼틀!',t0:clock.elapsedTime,
   tick(dt,t){const e=t-this.t0;if(e<.7){pos.copy(top);return}const k=Math.min(1,(e-.7)/1.1),q2=k*k;pos.lerpVectors(top,bot,q2);if(k>=1){if(e>2.3){standUp();toast('🛝 한 번 더 타려면 미끄럼틀을 눌러요',2200)}}}}
  target=null;goal=null;held.clear();hero.rotation.y=Math.atan2(-dir.x,-dir.z);avatar.sit('lean');toast(seated.msg,1800)}
@@ -1874,7 +1877,7 @@ const GUIDE=[
  {t:'오늘도 보냥 마을에 오신 걸 환영해요',d:'이곳은 지금을 살아가는 <b>마을</b>과, 바다 건너 그리운 이를 만나러 가는 섬 <b>오늘도(島)</b>로 이루어져 있어요.<br><br><b>"오늘도, 만나러 갑니다."</b>',face:1},
  {t:'걸어 다니기',d:'땅이나 건물을 <b>누르면</b> 그 앞까지 걸어가요.<br>화면을 <b>드래그</b>하면 위아래, 좌우로 둘러볼 수 있어요.',face:1},
  {t:'👤 내 캐릭터 · 🐾 친구',d:'주인공과 함께 걷는 친구(강아지·고양이)를 고를 수 있어요. 품종도 여러 가지예요.',sel:'header .charBtn',all:1},
- {t:'💎 크레딧',d:'마을에서 쓰는 마음 포인트예요.<br><span class="nw">매일 방문 +5</span> · <span class="nw">댓글 +1</span> · <span class="nw">보리네컷 저장 +10</span><br><span class="nw">소망 카드 +3</span> · <span class="nw">편지 +2</span> · <span class="nw">별 +1</span><br>미술관 전시, 간식, 풍선에 쓸 수 있어요.',sel:'header .crBadge'},
+ {t:'💎 크레딧',d:'마을에서 쓰는 마음 포인트예요.<br><span class="nw">첫 방문 +30</span> · <span class="nw">매일 방문 +5</span> · <span class="nw">보리네컷 저장 +10</span><br><span class="nw">소망 카드 +2</span> · <span class="nw">그네·미끄럼틀 +2</span> · <span class="nw">편지 +2</span> · <span class="nw">댓글 +1</span><br>승선권, 간식, 꽃, 풍선, 미술관 전시에 쓸 수 있어요.',sel:'header .crBadge'},
  {t:'🌏 지도',d:'가고 싶은 곳을 지도에서 눌러 바로 걸어가요.<br><span class="nw">소망나무 · 추억미술관 · 보리네컷 샵</span><br><span class="nw">놀이터 · 선착장 · 매표소</span>',sel:'#route .mapNav'},
  {t:'마을에서 할 수 있는 일',d:'🌳 <b>소망나무</b>에 소망 카드 달기 (1인 1장 · 일주일)<br>🖼 <b>추억미술관</b>에 <span class="nw">우리 반려동물 자랑하고 반응하기 (3일)</span><br>📸 <b>보리네컷</b>으로 무료 네컷 찍기 · 🍪 <b>간식 코너</b><br>🎈 <b>놀이터</b>에서 그네·미끄럼틀 타고 <span class="nw">풍선 띄우기 (1시간)</span>',face:1},
  {t:'⛴ 오늘도(島)로 가는 법',d:'① 선착장 <b>매표소</b>에서 승선권을 발권해요<br>② 선착장에서 <b>배 타기</b><br>승선권은 편도 1장 · 발권 후 3일 동안 쓸 수 있어요.<br>돌아올 땐 오늘도 매표소에서 다시 발권해요.',face:1},
