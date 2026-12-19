@@ -739,7 +739,7 @@ function frontOf(x,z,tx,tz,d){const dx=tx-x,dz=tz-z,l=Math.hypot(dx,dz)||1;retur
 box(isle,0xead7c4,0,-.003,HC-3.2,9.6,.01,6.4)
 box(isle,0x8a6a52,0,.4,HC-8.3,7.8,.8,1);box(isle,0x2e2933,0,2.75,HC-8.55,7.3,4,.3)
 const tvC=document.createElement('canvas');tvC.width=960;tvC.height=540;const tvTex=new T.CanvasTexture(tvC);tvTex.colorSpace=T.SRGBColorSpace
-put(isle,new T.Mesh(new T.PlaneGeometry(6.9,3.62),new T.MeshBasicMaterial({map:tvTex,toneMapped:false})),0,2.75,HC-8.39)
+const tvMesh=put(isle,new T.Mesh(new T.PlaneGeometry(6.9,3.62),new T.MeshBasicMaterial({map:tvTex,toneMapped:false})),0,2.75,HC-8.39)
 label(isle,'📺 오늘도 채널',0,5.3,HC-8.4,2.8)
 isleBlocks.push([-2.6,HC-8.4,1.5],[0,HC-8.4,1.5],[2.6,HC-8.4,1.5])
 box(isle,0xb88a63,0,.42,HC-4.7,2.6,.1,1.2);for(const [x,z] of [[-1.1,-.45],[1.1,-.45],[-1.1,.45],[1.1,.45]])pole(isle,0x8a6a52,x,.2,HC-4.7+z,.05,.4)
@@ -924,7 +924,7 @@ main.insertAdjacentHTML('beforeend',`<div id="fade"><span>오늘도</span></div>
 <dialog id="ferry"><h3 id="ferryTitle">⛴ 배편</h3><p id="ferryNote" class="sub"></p><button type="button" id="ferryClose">닫기</button> <button type="button" id="ferryNow">🎫 바로 발권 (테스트)</button> <button type="button" id="ferryGo">🎫 매표소로 가기</button> <button type="button" id="ferryBoard">⛴ 승선권 내고 타기</button></dialog>
 <dialog id="booth"><h3 id="boothTitle">🎫 매표소</h3><p id="boothNote" class="sub"></p><input id="passName" maxlength="12" placeholder="탑승객 이름 (별명) 예: 보리 누나"><canvas id="passCanvas" width="720" height="340"></canvas><p id="boothMsg" class="sub"></p><button type="button" id="boothClose">닫기</button> <button type="button" id="boothSave">🖼 이미지로 저장</button> <button type="button" id="boothGo">⛴ 배 타러 가기</button> <button type="button" id="boothBuy">🎫 발권하기</button></dialog>
 <dialog id="seats"><h3 id="seatsTitle">🕯️ 오늘도 추모관</h3><p id="seatsSub" class="sub"></p><div id="seatGrid" hidden></div><div id="seatPane"></div><button type="button" id="seatsClose">닫기</button></dialog>
-<dialog id="shop"><h3>💐 꽃 · 기념품 가게</h3><p class="sub">추모관 내 자리에 놓을 꽃과 기념품을 골라 보세요. 지금은 모두 무료예요.</p><div id="shopItems"></div><p id="shopMsg" class="sub"></p><button type="button" id="shopClose">닫기</button></dialog>
+<dialog id="shop"><h3>💐 꽃 · 기념품 가게</h3><p class="sub">추모관 내 자리에 놓을 꽃과 기념품을 골라 보세요. 고른 물건은 가방에 들어가요.</p><div id="shopItems"></div><p id="shopMsg" class="sub"></p><button type="button" id="shopClose">닫기</button></dialog>
 <dialog id="post"><h3>✉ 하늘 우체국</h3><p class="sub">보고 싶은 존재에게 편지를 쓰면, 1시간 뒤 하늘에서 답장이 와요. 편지는 하루에 한 통만 보낼 수 있어요.</p><form id="postForm"><input id="postFrom" maxlength="10" placeholder="보내는 이 (이름이나 별명, 예: 삼순이)" required><input id="postTo" maxlength="12" placeholder="받는 이 (예: 보리, 할머니)" required><select id="postType"><option value="기타">소중한 존재</option><option value="pet">반려견</option><option value="cat">반려묘</option><option value="parent">엄마 · 아빠</option><option value="grand">할머니 · 할아버지</option><option value="child">우리 아이</option><option value="friend">친구 · 지인</option><option value="thing">애착 물건</option></select><textarea id="postText" maxlength="400" placeholder="하고 싶은 말을 적어 주세요" required></textarea><p id="postMsg" class="sub"></p><button type="button" id="postClose">닫기</button> <button type="button" id="postBox">📬 편지함</button> <button id="postSend">하늘로 보내기</button></form></dialog>
 <dialog id="cut4"><h3>📸 보리네컷 · 무료 사진관</h3><p id="cutMsg" class="sub"></p><div class="cutWrap"><canvas id="cutCanvas"></canvas><video id="cutVideo" playsinline muted hidden></video><div id="cutFlash" hidden></div></div><input id="cutMemo" maxlength="18" placeholder="귀여운 한 줄 메모 (예: 보리랑 첫 데이트 ♡)"><p class="cutLbl">컷 모양</p><div id="cutLayouts"><button type="button" data-l="strip">▯ 세로 4칸</button><button type="button" data-l="grid">⊞ 가로 2 × 세로 2</button></div><p class="cutLbl">배경 색</p><div id="cutColors" class="swatches"></div><div class="cutBtns"><button type="button" id="cutChar">🐶 캐릭터로 찍기</button><button type="button" id="cutCam">🤳 내 카메라로 찍기</button><button type="button" id="cutSave">💾 저장하기</button><button type="button" id="cutShare">📤 공유하기</button></div><button type="button" id="cutClose">닫기</button></dialog>
 <dialog id="prodDlg"><img id="prodImg" alt=""><h3 id="prodName"></h3><p id="prodPrice"></p><button type="button" id="prodClose">닫기</button> <button type="button" id="prodGo">🟢 네이버 스토어에서 보기</button></dialog>
@@ -1217,7 +1217,7 @@ function drawTV(sl){const c=tvC.getContext('2d'),g=c.createLinearGradient(0,0,0,
  c.textAlign='center';c.fillStyle='#fff6dc';c.font='bold 64px sans-serif';c.fillText(sl.t,tx,260,img?500:860);c.fillStyle='#e6dcff';c.font='30px sans-serif';c.fillText(sl.s||'',tx,320,img?500:860)
  c.fillStyle='#ffffffaa';c.font='bold 24px sans-serif';c.textAlign='left';c.fillText('📺 오늘도 채널',28,46);tvTex.needsUpdate=true;tvCur=sl}
 let tvCur=null
-function tvTick(dt){tvT+=dt;if(tvI<0||tvT>5){tvT=0;const L=tvSlides();tvI=(tvI+1)%L.length;drawTV(L[tvI])}}
+function tvTick(dt){try{if(tvOnAir(dt))return}catch{}tvT+=dt;if(tvI<0||tvT>5){tvT=0;const L=tvSlides();tvI=(tvI+1)%L.length;drawTV(L[tvI])}}
 
 // ═════════ 오늘도 추모관 · 개인 분양 100석 ═════════
 const RELS=['아기','어린 시절 친구','친구 · 연인','엄마','아빠','할머니','할아버지','반려견','반려묘','애착 물건','그 밖의 소중한 존재']
@@ -1281,13 +1281,15 @@ function renderSeats(){drawPanels();const g=q('seatGrid');g.replaceChildren()
   if(have.length){const sel=el('select');have.forEach(([id,e,n])=>sel.append(el('option',{value:id,textContent:e+' '+n+' ('+inv[id]+')'})))
    const put1=el('button',{type:'button',textContent:'장식 놓기'});put1.onclick=()=>{const id=sel.value;if(!(inv[id]>0))return;(d.items=d.items||[]).push(id);if(d.items.length>8){const o=d.items.shift();inv[o]=(inv[o]||0)+1}inv[id]--;saveInv();saveSeats();renderSeats()};row.append(sel,put1)}
   else row.append(el('span',{className:'sub',textContent:'💐 꽃 · 기념품 가게나 🍪 샵 안 간식 코너에서 골라 오면 가방에서 꺼내 여기에 놓을 수 있어요.'}))}
+ const opn=d.open!==false,dt=el('button',{type:'button',textContent:opn?'🚪 문 닫기':'🚪 문 열기'});dt.onclick=()=>{d.open=!opn;saveSeats();renderSeats();toast(d.open?'🚪 추모함 문을 열었어요. 모두가 볼 수 있어요.':'🚪 추모함 문을 닫았어요.',2600)};row.append(dt)
  const del=el('button',{type:'button',className:'quiet',textContent:'추모함 비우기'});del.onclick=()=>{if(!confirm(d.name+'님의 추모함을 비울까요? 올린 사진과 글, 장식이 모두 지워져요.'))return;for(const id of d.items||[])inv[id]=(inv[id]||0)+1;saveInv();delete seatData[seatSel];saveSeats();doorOpen=false;renderSeats()};row.append(del);P.append(row)}
 function openSeats(){mySeat()?openNiche(mySeat()):enterHall()}
 q('seatsClose').onclick=()=>q('seats').close()
 
 // ═════════ 꽃 · 기념품 가게 ═════════
 function renderShop(){const g=q('shopItems');g.replaceChildren()
- for(const [id,e,n] of ITEMS){const b=el('button',{type:'button'},el('span',{className:'emo',textContent:e}),el('b',{textContent:n}),el('small',{textContent:'가지고 있음 '+(inv[id]||0)}));b.onclick=()=>{inv[id]=(inv[id]||0)+1;lastBought=id;saveInv();renderShop();q('shopMsg').textContent=e+' '+n+'을(를) 손에 들었어요. 오늘도 추모관의 내 추모함 유리문을 열고 놓아 주세요.'};g.append(b)}}
+ for(const [id,e,n] of ITEMS){const pr=ITEM_PRICE[id]||1,b=el('button',{type:'button'},el('span',{className:'emo',textContent:e}),el('b',{textContent:n}),el('small',{textContent:'💎 '+pr+' · 가지고 있음 '+(inv[id]||0)}));b.onclick=()=>{if(credits()<pr){q('shopMsg').textContent='💎 크레딧이 부족해요. ('+n+' '+pr+'개 필요 · 지금 '+credits()+') 댓글, 보리네컷, 소망 카드로 모을 수 있어요.';return}addCredits(-pr);inv[id]=(inv[id]||0)+1;lastBought=id;saveInv();renderShop();q('shopMsg').textContent=e+' '+n+'을(를) 가방에 넣었어요! (💎 -'+pr+') 오늘도 추모관의 내 추모함에 놓아 주세요.'};g.append(b)}}
+const ITEM_PRICE={flower:2,wreath:3,candle:1,frame:2,ribbon:1,doll:2,letter:1,mobile:2}
 function openShop(){q('shopMsg').textContent='';renderShop();q('shop').showModal()}
 q('shopClose').onclick=()=>q('shop').close()
 
@@ -1515,7 +1517,7 @@ function drawPanels(){for(const S of SECTIONS){const c=S.cv.getContext('2d'),n0=
    c.font='28px sans-serif';c.fillText((d.items||[]).slice(-6).map(i=>itemOf(i)[1]).join('')||d.rel||'',x+100,y+228,176)}
   else{const g=c.createLinearGradient(0,y,0,y+252);g.addColorStop(0,'#fff6e2');g.addColorStop(1,'#f1e2c8');c.fillStyle=g;c.fillRect(x+10,y+10,180,232)
    c.textAlign='center';c.fillStyle='#c2a98a';c.font='bold 30px sans-serif';c.fillText(n+'번',x+100,y+110);c.font='22px sans-serif';c.fillText('분양 가능',x+100,y+150)}}
- S.tex.needsUpdate=true;S.doors.forEach((d,i)=>d.userData.want=seatData[n0+i]?-1.35:0)}}
+ S.tex.needsUpdate=true;S.doors.forEach((d,i)=>{const sd=seatData[n0+i];d.userData.want=sd&&sd.open!==false?-1.35:0})}}
 function hallTick(dt){for(const S of SECTIONS)for(const d of S.doors){const w=d.userData.want;if(Math.abs(d.rotation.y-w)>.002)d.rotation.y+=(w-d.rotation.y)*Math.min(1,dt*2.5)}}
 function enterHall(){if(voyage)return;fadeThen(()=>{drawPanels();setMode('mem')},'오늘도 추모관')}
 function exitHall(){fadeThen(()=>setMode('isle',[-15.2,-1,-Math.PI/2]),'오늘도')}
@@ -1934,12 +1936,12 @@ async function netInit(){try{
   if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
   NET.uid=session.user.id;NET.ready=true
   sb.from('profiles').upsert({user_id:NET.uid,nick:netNick().slice(0,12)},{onConflict:'user_id'}).then(()=>{})
-  netLive()
+  netLive();netAdminCheck()
   await netPullAll(true)
   setInterval(()=>netPullAll(false),45000)
  }catch(e){console.warn('함께 쓰는 마을 연결 실패',e)}}
 function netBump(what){try{NET.ch&&NET.ch.send({type:'broadcast',event:'refresh',payload:{what}})}catch{}}
-async function netPullAll(first){await Promise.allSettled([netPullStars(first),netPullBalloons(),netPullAltar(),netPullWishes(first),netPullArt(first),netPullNiches(first)])}
+async function netPullAll(first){await Promise.allSettled([netTvPull(),netPullStars(first),netPullBalloons(),netPullAltar(),netPullWishes(first),netPullArt(first),netPullNiches(first)])}
 async function netDel(table,id,what){if(!NET.ready||!id)return;const {error}=await NET.sb.from(table).delete().eq('id',id);if(!error)netBump(what)}
 async function netUpload(dataUrl){const blob=await (await fetch(dataUrl)).blob(),path=NET.uid+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg'
  const {error}=await NET.sb.storage.from('photos').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false});if(error)throw error
@@ -2009,14 +2011,15 @@ let nicheT=null;function netNicheSoon(){if(!NET||!NET.ready||NET.pullingNiche)re
 async function netNicheSync(){if(!NET.ready)return;const n=mySeat(),d=n&&seatData[n]
  try{if(!d){if(NET.mySeatRow){await NET.sb.from('niches').delete().eq('user_id',NET.uid);NET.mySeatRow=null;netBump('niches')}return}
   if(d.pic&&String(d.pic).startsWith('data:')){d.pic=await netUpload(d.pic);try{localStorage.setItem('onuldoSeats',JSON.stringify(seatData))}catch{}}
-  const row={seat:n,name:d.name.slice(0,14),rel:d.rel||'',note:(d.note||'').slice(0,120),image_path:d.pic||null,bg:d.bg||'cream',items:d.items||[]}
+  const row={seat:n,name:d.name.slice(0,14),rel:d.rel||'',note:(d.note||'').slice(0,120),image_path:d.pic||null,bg:d.bg||'cream',items:d.items||[]};if(!NET.noDoorCol)row.door_open=d.open!==false
   const r=NET.mySeatRow?await NET.sb.from('niches').update(row).eq('user_id',NET.uid):await NET.sb.from('niches').insert({...row,expires_at:new Date((d.at||Date.now())+LEASE).toISOString()})
+  if(r.error&&/door_open/.test(r.error.message||'')&&!NET.noDoorCol){NET.noDoorCol=true;return netNicheSync()}
   if(r.error){if(String(r.error.message).includes('duplicate')||r.error.code==='23505'){toast('🕯️ 그 사이 다른 분이 이 자리를 분양받았어요.',3500);netPullNiches(false)}return}
   NET.mySeatRow=n;netBump('niches')}catch(e){console.warn(e)}}
 async function netPullNiches(first){if(!NET.ready)return;const {data,error}=await NET.sb.from('niches').select('*').gt('expires_at',new Date().toISOString());if(error)return
  const mineRow=data.find(r=>r.user_id===NET.uid);NET.mySeatRow=mineRow?mineRow.seat:null
  const localMine=mySeat()&&seatData[mySeat()],next={}
- for(const r of data)next[r.seat]={name:r.name,rel:r.rel||'',note:r.note||'',pic:r.image_path||'',bg:r.bg||'cream',items:r.items||[],at:tsOf(r.created_at),mine:r.user_id===NET.uid}
+ for(const r of data)next[r.seat]={name:r.name,rel:r.rel||'',note:r.note||'',pic:r.image_path||'',bg:r.bg||'cream',items:r.items||[],open:r.door_open!==false,at:tsOf(r.created_at),mine:r.user_id===NET.uid}
  if(first&&localMine&&!mineRow&&!next[mySeat()]){next[mySeat()]={...localMine,mine:true}}
  NET.pullingNiche=true;seatData=next;try{localStorage.setItem('onuldoSeats',JSON.stringify(seatData))}catch{}NET.pullingNiche=false
  if(first&&localMine&&!mineRow)netNicheSync()
@@ -2050,7 +2053,7 @@ function remTick(){const now=performance.now()/1000
  requestAnimationFrame(remTick)}
 function netLive(){const ch=NET.ch=NET.sb.channel('onuldo-village',{config:{presence:{key:NET.uid},broadcast:{self:false}}})
  ch.on('broadcast',{event:'pos'},({payload:p})=>{if(!p||p.id===NET.uid)return;const R=REM[p.id]||remMake(p.id);R.tx=p.x;R.tz=p.z;R.meta.m=p.m;R.seen=Date.now();if(!R.placed){R.g.position.set(p.x,0,p.z);R.placed=true}})
- ch.on('broadcast',{event:'refresh'},({payload:p})=>{const f={stars:netPullStars,balloons:netPullBalloons,altar:netPullAltar,wishes:netPullWishes,art:netPullArt,niches:netPullNiches}[p&&p.what];f&&f(false)})
+ ch.on('broadcast',{event:'refresh'},({payload:p})=>{const f={stars:netPullStars,balloons:netPullBalloons,altar:netPullAltar,wishes:netPullWishes,art:netPullArt,niches:netPullNiches,tv:netTvPull}[p&&p.what];f&&f(false)})
  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState(),alive=new Set()
   for(const id in st){if(id===NET.uid)continue;alive.add(id);const meta=st[id][st[id].length-1]||{};const R=REM[id]||remMake(id),old=JSON.stringify(R.meta)
    R.meta={...R.meta,...meta};R.seen=Date.now();if(meta.x!=null&&!R.placed){R.tx=meta.x;R.tz=meta.z;R.g.position.set(meta.x,0,meta.z);R.placed=true}
@@ -2063,6 +2066,74 @@ function netLive(){const ch=NET.ch=NET.sb.channel('onuldo-village',{config:{pres
    const t=Date.now();if(Math.hypot(pos.x-lx,pos.z-lz)>.05||mode!==lm||t-lt>3000){lx=pos.x;lz=pos.z;lm=mode;lt=t;ch.send({type:'broadcast',event:'pos',payload:{id:NET.uid,x:+pos.x.toFixed(2),z:+pos.z.toFixed(2),m:voyage?'':mode}})}}
   setInterval(tick,180);tick()})
  remTick()}
+
+// ═════════ 📺 오늘도 채널: 사연(글 · 사진 · 영상) 대기 10팀 → 관리자 승인 → 3시간씩 차례로 방송 ═════════
+const TV_COST=20,TV_MAX=10,TV_AIR=3*36e5
+let tvAir=null,tvMedia=null,tvMediaFor=null,tvDraw=0,tvWaiting=0
+registerIsle(tvMesh,isleSpots.length);isleSpots.push({name:'오늘도 채널',act:'사연 보내기',x:0,z:HC-6.3,r:1.3,fn:()=>openTv()})
+function tvLoadMedia(p){if(tvMediaFor===p.id)return;tvMediaFor=p.id;if(tvMedia&&tvMedia.pause)tvMedia.pause();tvMedia=null;if(!p.media_url)return
+ if(p.media_kind==='video'){const v=document.createElement('video');Object.assign(v,{src:p.media_url,muted:true,loop:true,playsInline:true,crossOrigin:'anonymous',preload:'auto'});v.setAttribute('playsinline','');v.play().catch(()=>{});tvMedia=v}
+ else{const im=new Image();im.crossOrigin='anonymous';im.src=p.media_url;tvMedia=im}}
+function tvWrap(c,t,max){const out=[];for(const para of String(t).split('\n')){let line='';for(const ch of para){const tl=line+ch;if(c.measureText(tl).width>max&&line){out.push(line);line=ch}else line=tl}out.push(line)}return out}
+function tvOnAir(dt){if(!tvAir)return false;if(Date.now()-tsOf(tvAir.aired_at)>TV_AIR){tvAir=null;netTvPull();return false}
+ tvDraw+=dt;const vid=tvMedia&&tvMedia.tagName==='VIDEO';if(tvDraw<(vid?.06:1)&&tvCur==='air')return true;tvDraw=0
+ if(vid&&onIsle&&tvMedia.paused)tvMedia.play().catch(()=>{})
+ const c=tvC.getContext('2d'),g=c.createLinearGradient(0,0,0,540);g.addColorStop(0,'#2a2456');g.addColorStop(1,'#7d5a8f');c.fillStyle=g;c.fillRect(0,0,960,540)
+ c.fillStyle='#fff6dc55';for(let i=0;i<46;i++)c.fillRect((i*137)%960,(i*71)%540,2,2)
+ const m=tvMedia,ok=m&&(m.tagName==='VIDEO'?m.readyState>=2&&m.videoWidth:m.complete&&m.naturalWidth);let tx=480,tw=820
+ if(ok){const W=m.videoWidth||m.naturalWidth,H=m.videoHeight||m.naturalHeight,r=Math.min(400/W,400/H),w=W*r,h=H*r,x=60+(400-w)/2,y=95+(400-h)/2;c.fillStyle='#fffaf1';c.fillRect(x-10,y-10,w+20,h+20);c.drawImage(m,x,y,w,h);tx=700;tw=440}
+ c.textAlign='center';c.fillStyle='#ffe3a3';c.font='700 34px "Pretendard","Malgun Gothic",sans-serif';if(tvAir.to_name)c.fillText('To. '+tvAir.to_name,tx,150,tw)
+ c.fillStyle='#fff8ea';c.font='500 30px "Pretendard","Malgun Gothic",sans-serif';const L=tvWrap(c,tvAir.body,tw).slice(0,7);L.forEach((l,i)=>c.fillText(l,tx,(tvAir.to_name?215:170)+i*44,tw))
+ c.fillStyle='#e6dcff';c.font='600 28px "Pretendard","Malgun Gothic",sans-serif';c.fillText('From. '+(tvAir.nick||'이웃'),tx,500,tw)
+ c.textAlign='left';c.fillStyle='#ffffffcc';c.font='bold 24px sans-serif';c.fillText('📺 오늘도 채널 · 사연 방송 중',28,46)
+ c.textAlign='right';c.fillStyle='#ffffff99';c.font='20px sans-serif';const left=Math.max(0,TV_AIR-(Date.now()-tsOf(tvAir.aired_at))),hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4);c.fillText('다음 사연까지 '+(hh?hh+'시간 ':'')+mm+'분',932,46)
+ tvTex.needsUpdate=true;tvCur='air';return true}
+async function netTvPull(){if(!NET.ready)return;try{const [a,w]=await Promise.all([NET.sb.rpc('tv_current'),NET.sb.rpc('tv_waiting')]);if(!a.error){const p=(a.data||[])[0]||null;if((p&&p.id)!==(tvAir&&tvAir.id)){tvAir=p;tvCur=null;tvT=99;if(p)tvLoadMedia(p);else{if(tvMedia&&tvMedia.pause)tvMedia.pause();tvMedia=null;tvMediaFor=null}}}if(!w.error)tvWaiting=+w.data||0}catch{}
+ if(q('tvDlg')&&q('tvDlg').open)renderTv()}
+async function netAdminCheck(){if(!NET.ready)return;const r=await NET.sb.from('profiles').select('is_admin').eq('user_id',NET.uid).maybeSingle();NET.isAdmin=!!(r.data&&r.data.is_admin)}
+document.body.append(el('dialog',{id:'tvDlg',className:'menuDlg'},el('h3',{},'📺 오늘도 채널'),el('div',{id:'tvBody'}),el('button',{type:'button',id:'tvClose',textContent:'닫기'})))
+q('tvClose').onclick=()=>q('tvDlg').close()
+function openTv(){q('tvDlg').showModal();renderTv();netTvPull()}
+const TV_ST={pending:'⏳ 관리자 확인 중',approved:'📋 방송 대기 중',aired:'📺 방송됨',rejected:'🙅 방송되지 않았어요'}
+async function renderTv(){const B=q('tvBody');B.replaceChildren()
+ B.append(el('p',{className:'sub',innerHTML:'보고 싶은 사람에게 보내는 <b>영상 편지</b>처럼, 글과 사진 · 영상을 로비 TV에 띄워요.<br>관리자가 확인한 뒤 차례대로 <b>3시간씩</b> 방송돼요.'}))
+ B.append(el('p',{className:'sub',textContent:(tvAir?'지금 방송 중 · From. '+(tvAir.nick||'이웃')+'  ·  ':'')+'대기 '+tvWaiting+' / '+TV_MAX+'팀'}))
+ if(!NET.ready){B.append(el('p',{className:'sub',textContent:'마을에 연결하는 중이에요. 잠시 후 다시 열어 주세요.'}));return}
+ const mine=await NET.sb.from('tv_posts').select('id,body,status,media_url,created_at').eq('user_id',NET.uid).order('created_at',{ascending:false}).limit(5)
+ if(mine.error&&/tv_posts|relation/.test(mine.error.message||'')){B.append(el('p',{className:'sub',textContent:'📺 오늘도 채널은 곧 열려요!'}));return}
+ const my=mine.data||[],waitingMine=my.find(x=>x.status==='pending'||x.status==='approved')
+ if(my.length){const ul=el('div',{className:'tvMine'});for(const x of my){const row=el('div',{className:'tvRow'},el('span',{className:'tvSt',textContent:TV_ST[x.status]||x.status}),el('span',{className:'tvTx',textContent:x.body.slice(0,40)}));if(x.status==='pending'||x.status==='rejected'){const d=el('button',{type:'button',className:'quiet',textContent:'지우기'});d.onclick=async()=>{if(!confirm('이 사연을 지울까요?'))return;await NET.sb.from('tv_posts').delete().eq('id',x.id);tvRmFile(x.media_url);netTvPull()};row.append(d)}ul.append(row)}B.append(el('b',{textContent:'내 사연'}),ul)}
+ if(waitingMine)B.append(el('p',{className:'sub',textContent:'사연은 한 사람당 한 번에 하나씩 기다릴 수 있어요.'}))
+ else if(tvWaiting>=TV_MAX)B.append(el('p',{className:'sub',textContent:'🙏 지금은 대기가 가득 찼어요 (10팀). 방송이 끝나면 다시 보낼 수 있어요.'}))
+ else{let nick='이웃';try{nick=localStorage.getItem('onuldoNick')||'이웃'}catch{}
+  const to=el('input',{maxLength:14,placeholder:'받는 사람 (예: 우리 엄마, 보리) · 선택'}),bd=el('textarea',{maxLength:200,placeholder:'전하고 싶은 이야기 (200자까지)'}),fr=el('input',{maxLength:12,value:nick,placeholder:'보내는 사람 (닉네임)'}),fl=el('input',{type:'file',accept:'image/*,video/mp4,video/webm,video/quicktime'}),fm=el('p',{className:'sub'}),ag=el('input',{type:'checkbox'}),go=el('button',{type:'button',textContent:'💎 '+TV_COST+' 크레딧으로 사연 보내기'})
+  let media=null;fl.onchange=async()=>{media=null;const f=fl.files[0];if(!f)return fm.textContent='';if(f.type.startsWith('video')){if(f.size>20*1048576){fl.value='';return fm.textContent='영상은 20MB까지 올릴 수 있어요.'}const dur=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{r(v.duration);URL.revokeObjectURL(v.src)};v.onerror=()=>r(0);v.src=URL.createObjectURL(f)});if(dur>61){fl.value='';return fm.textContent='영상은 1분까지 올릴 수 있어요. (지금 '+Math.round(dur)+'초)'}media={kind:'video',blob:f,ext:(f.name.split('.').pop()||'mp4').toLowerCase()};fm.textContent='🎬 영상이 준비됐어요.'}
+   else{try{const im=await createImageBitmap(f),k=Math.min(1,1280/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);media={kind:'image',blob:await new Promise(r=>cv.toBlob(r,'image/jpeg',.85)),ext:'jpg'};fm.textContent='📷 사진이 준비됐어요.'}catch{fl.value='';fm.textContent='이 사진은 열 수 없어요.'}}}
+  go.onclick=async()=>{const body=bd.value.trim();if(!body)return fm.textContent='전하고 싶은 이야기를 적어 주세요.';if(!ag.checked)return fm.textContent='☑️ 안내에 동의해 주세요.';if(credits()<TV_COST)return fm.textContent='크레딧이 부족해요. 💎 '+TV_COST+' 크레딧이 필요해요. (지금 '+credits()+')'
+   go.disabled=true;fm.textContent='📮 사연을 보내는 중…';let url=null
+   try{if(media){const path=NET.uid+'/'+Date.now()+'.'+media.ext;const up=await NET.sb.storage.from('tv').upload(path,media.blob,{contentType:media.blob.type||(media.kind==='image'?'image/jpeg':'video/mp4')});if(up.error)throw up.error;url=NET.sb.storage.from('tv').getPublicUrl(path).data.publicUrl}
+    const r=await NET.sb.from('tv_posts').insert({nick:(fr.value.trim()||'이웃').slice(0,12),to_name:to.value.trim().slice(0,14)||null,body:body.slice(0,200),media_url:url,media_kind:media?media.kind:null});if(r.error)throw r.error
+    addCredits(-TV_COST);try{localStorage.setItem('onuldoNick',fr.value.trim()||nick)}catch{};toast('📮 사연을 보냈어요! 관리자가 확인하면 차례대로 방송돼요. (💎 -'+TV_COST+')',4500);netBump('tv');netTvPull()}
+   catch(e){if(url)tvRmFile(url);fm.textContent='😢 '+(/가득/.test(e.message||'')?'대기가 가득 찼어요 (10팀).':/이미/.test(e.message||'')?'이미 기다리는 사연이 있어요.':'보내지 못했어요. 잠시 후 다시 해 주세요.');go.disabled=false}}
+  B.append(el('b',{textContent:'✉️ 사연 보내기'}),to,bd,fr,el('label',{className:'pick'},'📷 사진 · 🎬 영상 (선택 · 영상은 1분 · 20MB까지)',fl),fm,el('label',{className:'agree'},ag,' 올린 글과 사진 · 영상은 오늘도 채널 방송에만 쓰여요. 사람 얼굴 · 연락처 · 주소가 담긴 자료는 올리지 말아 주세요.'),go)}
+ if(document.documentElement.classList.contains('owner')){
+  if(!NET.isAdmin){const a=el('button',{type:'button',className:'quiet',textContent:'🔑 관리자 인증'});a.onclick=async()=>{const p=prompt('관리자 암호를 입력해 주세요.');if(!p)return;const r=await NET.sb.rpc('become_admin',{p});if(r.data===true){NET.isAdmin=true;toast('🔑 이 기기가 관리자로 등록됐어요.');renderTv()}else toast('암호가 맞지 않아요.')};B.append(a)}
+  else await renderTvAdmin(B)}}
+async function renderTvAdmin(B){const r=await NET.sb.from('tv_posts').select('*').in('status',['pending','approved']).order('status',{ascending:false}).order('queue_pos',{ascending:true,nullsFirst:false}).order('created_at');const all=r.data||[]
+ const box=el('div',{className:'tvAdmin'},el('b',{textContent:'🔑 관리자 · 사연 관리'}));B.append(box)
+ if(tvAir){const sk=el('button',{type:'button',className:'quiet',textContent:'⏭ 지금 방송 끝내고 다음 사연으로'});sk.onclick=async()=>{if(!confirm('지금 방송 중인 사연을 끝낼까요?'))return;await NET.sb.from('tv_posts').update({aired_at:new Date(Date.now()-TV_AIR-1000).toISOString()}).eq('id',tvAir.id);tvAir=null;netBump('tv');netTvPull()};box.append(sk)}
+ const pend=all.filter(x=>x.status==='pending'),appr=all.filter(x=>x.status==='approved')
+ const card=(x,btns)=>{const c=el('div',{className:'tvCard'});if(x.media_url)c.append(x.media_kind==='video'?el('video',{src:x.media_url,controls:true,muted:true,playsInline:true}):el('img',{src:x.media_url,alt:''}));c.append(el('p',{textContent:(x.to_name?'To. '+x.to_name+' · ':'')+'From. '+x.nick}),el('p',{className:'tvBodyTx',textContent:x.body}),el('div',{className:'seatRow'},...btns));return c}
+ box.append(el('p',{className:'sub',textContent:'확인 대기 '+pend.length+'건'}))
+ for(const x of pend){const ok=el('button',{type:'button',textContent:'✅ 승인'}),no=el('button',{type:'button',className:'quiet',textContent:'반려'})
+  ok.onclick=async()=>{const last=appr.length?Math.max(...appr.map(a=>a.queue_pos||0)):0;await NET.sb.from('tv_posts').update({status:'approved',queue_pos:last+1}).eq('id',x.id);netBump('tv');netTvPull()}
+  no.onclick=async()=>{if(!confirm('이 사연을 반려할까요?'))return;await NET.sb.from('tv_posts').update({status:'rejected'}).eq('id',x.id);tvRmFile(x.media_url);netBump('tv');renderTv()};box.append(card(x,[ok,no]))}
+ box.append(el('p',{className:'sub',textContent:'방송 순서 '+appr.length+'건 (위에서부터 차례로 3시간씩)'}))
+ appr.forEach((x,i)=>{const up=el('button',{type:'button',className:'quiet',textContent:'▲'}),dn=el('button',{type:'button',className:'quiet',textContent:'▼'}),rm=el('button',{type:'button',className:'quiet',textContent:'내리기'})
+  const swap=async j=>{const y=appr[j];if(!y)return;await Promise.all([NET.sb.from('tv_posts').update({queue_pos:y.queue_pos??j}).eq('id',x.id),NET.sb.from('tv_posts').update({queue_pos:x.queue_pos??i}).eq('id',y.id)]);renderTv()}
+  up.onclick=()=>swap(i-1);dn.onclick=()=>swap(i+1);rm.onclick=async()=>{if(!confirm('방송 순서에서 내릴까요?'))return;await NET.sb.from('tv_posts').update({status:'rejected'}).eq('id',x.id);tvRmFile(x.media_url);renderTv()}
+  box.append(card(x,[el('span',{className:'sub',textContent:(i+1)+'번째'}),up,dn,rm]))})}
+function tvRmFile(url){try{if(!url)return;const k=url.split('/object/public/tv/')[1];if(k)NET.sb.storage.from('tv').remove([decodeURIComponent(k)])}catch{}}
 function netCount(n){let b=document.getElementById('onlineBadge');if(!b){b=el('span',{id:'onlineBadge'});const h=document.querySelector('header'),c=h.querySelector('.crBadge');c?c.before(b):h.append(b)}b.textContent='👥 '+n}
 setTimeout(netInit,600)
 setTimeout(()=>{const c=document.getElementById('bootCover');if(c){c.classList.add('out');setTimeout(()=>c.remove(),700)}},350)

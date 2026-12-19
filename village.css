@@ -318,3 +318,16 @@ html.owner #artAdmin,html.owner #reelAdmin{display:inline-block!important}
 #wishes #hang{background:linear-gradient(#ffcf7a,#ffad5c)!important;color:#4a2412!important;font-weight:800;border:0;padding:11px 22px;box-shadow:0 4px 14px #ffb45c66!important;text-shadow:none}
 #wishes #leave{background:#fff7e6!important;color:#5a3a24!important;font-weight:700}
 #wishes #unhang{background:transparent!important;color:#ffd9c2!important;border:1px solid #ffd9c299;font-weight:600}
+
+/* 📺 오늘도 채널 */
+#tvDlg{max-width:min(94vw,520px)}
+#tvBody{display:grid;gap:8px;text-align:left}
+#tvBody input,#tvBody textarea{width:100%;box-sizing:border-box}
+#tvBody textarea{min-height:96px}
+.tvMine{display:grid;gap:6px}
+.tvRow{display:flex;gap:8px;align-items:center;background:#fff8ec;border:1px solid #f0e0c6;border-radius:12px;padding:7px 10px;font-size:13px}
+.tvRow .tvSt{flex:none;font-weight:700;color:#8a5a3a}.tvRow .tvTx{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5a4030}
+.tvAdmin{display:grid;gap:8px;border-top:1px dashed #e0cba8;padding-top:10px;margin-top:4px}
+.tvCard{background:#fff;border:1px solid #efe1c9;border-radius:14px;padding:10px;display:grid;gap:6px}
+.tvCard img,.tvCard video{width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:#f6efe3}
+.tvCard p{margin:0;font-size:13px}.tvCard .tvBodyTx{white-space:pre-wrap;color:#4a3426}
