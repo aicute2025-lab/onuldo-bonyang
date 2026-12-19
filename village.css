@@ -345,3 +345,6 @@ html.owner #artAdmin,html.owner #reelAdmin{display:inline-block!important}
 @keyframes crPop{0%{opacity:0;margin-top:-6px}12%{opacity:1;margin-top:4px}75%{opacity:1}100%{opacity:0;margin-top:18px}}
 .crBump{animation:crBump .5s ease}
 @keyframes crBump{0%,100%{transform:scale(1)}40%{transform:scale(1.18)}}
+
+/* 제목·안내문이 글자 하나만 다음 줄로 떨어지지 않게 */
+dialog h2,dialog h3,dialog .sub,#guide .gT,#story .stBody p,#hint{word-break:keep-all;overflow-wrap:break-word}

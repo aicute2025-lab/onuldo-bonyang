@@ -26,8 +26,9 @@ function shape(p,g,c,x,y,z,w,h,d){let m=put(p,new T.Mesh(g,materials[c]??=new T.
 const ball=(p,c,x,y,z,w,h=w,d=w)=>shape(p,sphere,c,x,y,z,w,h,d),box=(p,c,x,y,z,w,h,d)=>shape(p,cube,c,x,y,z,w,h,d),pole=(p,c,x,y,z,r,h)=>shape(p,cyl,c,x,y,z,r,h,r)
 function label(p,s,x,y,z,w,o){let cn=document.createElement('canvas');cn.width=1024;cn.height=224;let ctx=cn.getContext('2d');ctx.fillStyle='#6a3f29';ctx.beginPath();ctx.roundRect(4,4,1016,216,72);ctx.fill();ctx.strokeStyle='#f3cf95';ctx.lineWidth=8;ctx.beginPath();ctx.roundRect(14,14,996,196,62);ctx.stroke();let fs=112;ctx.font='800 '+fs+'px "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif';while(ctx.measureText(s).width>930&&fs>60){fs-=4;ctx.font='800 '+fs+'px "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif'}ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#2a140a99';ctx.shadowBlur=10;ctx.shadowOffsetY=4;ctx.fillStyle='#fff7dc';ctx.fillText(s,512,118,940);let map=new T.CanvasTexture(cn);map.colorSpace=T.SRGBColorSpace;map.anisotropy=R.capabilities.getMaxAnisotropy();let m=put(p,new T.Mesh(labelGeo,new T.MeshBasicMaterial({map,transparent:true,alphaTest:.05,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2})),x,y,z);m.scale.set(w,w*.22,1)
  if(o==='bb')faceStills.push(m);else if(typeof o==='number')m.rotation.y=o
+ allLabels.push({m,w});
  return m}
-const labelGeo=new T.PlaneGeometry(1,1)
+const labelGeo=new T.PlaneGeometry(1,1),allLabels=[]
 // ═════════ 🚪 유리 자동문 + 비상구 표시등 (추모관 · 샵 · 미술관 공통) ═════════
 // 안쪽은 -z, 바깥은 +z. 가까이 가면 양옆으로 열리고, 문으로 걸어 나가면 밖으로 나간다
 const autoDoors=[];let doorLeaving=false
@@ -85,6 +86,12 @@ function still(parent,file,H,o={}){
  if(o.face)faceStills.push(holder)
  return {holder}}
 const faceStills=[],_lc=new T.Vector3()
+// 간판이 카메라 바로 앞에 오거나 캐릭터를 가리면 살짝 투명하게 (화면을 가리는 간판 방지)
+const _lw=new T.Vector3(),_lh=new T.Vector3()
+function labelFade(dt){_lh.set(pos.x,pos.y+1.1,pos.z);const cx=C.position.x,cy=C.position.y,cz=C.position.z,hx=_lh.x-cx,hy=_lh.y-cy,hz=_lh.z-cz,l2=hx*hx+hy*hy+hz*hz||1
+ for(const L of allLabels){const m=L.m;if(!m.parent||!m.parent.visible)continue;m.getWorldPosition(_lw);const dx=_lw.x-cx,dy=_lw.y-cy,dz=_lw.z-cz,dist=Math.hypot(dx,dy,dz)
+  let want=1;if(dist<3.2)want=0;else{const u=(dx*hx+dy*hy+dz*hz)/l2;if(u>0&&u<1){const px=dx-u*hx,py=dy-u*hy,pz=dz-u*hz;if(Math.hypot(px,py,pz)<L.w*.55+.35)want=.12}}
+  const o=m.material.opacity;if(Math.abs(o-want)>.01){m.material.opacity=o+(want-o)*Math.min(1,dt*8);m.visible=m.material.opacity>.03}else if(!m.visible&&want>0)m.visible=true}}
 function updateOctos(){for(const h of faceStills){if(!h.parent)continue;_lc.copy(C.position);h.parent.worldToLocal(_lc);h.rotation.y=Math.atan2(_lc.x-h.position.x,_lc.z-h.position.z)}for(const ob of octos){if(!ob.ready)continue
  const yaw=ob.yawFn?ob.yawFn():ob.yaw,py=ob.parentYaw?ob.parentYaw():0
  if(ob.fixed){ob.holder.rotation.y=yaw-py;if(ob.cur!==0){ob.views.forEach((m,i)=>m.visible=i===0);ob.cur=0}continue}
@@ -564,7 +571,7 @@ q('crClose').onclick=()=>q('crDlg').close()
 // 💝 후원: DONATE_URL 에 송금 링크를 넣으면 고른 금액으로 열려요. {amount} 자리에 금액이 들어가요 (예: https://toss.me/아이디/{amount})
 const DONATE_URL=''
 let donAmt=0
-function openDonate(){if(!DONATE_URL){const D=q('donate');D.querySelector('.donOld').hidden=true;q('donShop').onclick=()=>{D.close();if(mode==='park')visit(4);else toast('🛍 보리와냥이 샵은 마을에 있어요. 마을로 돌아가서 들러 주세요!',3500)};D.showModal();return}donPubInit();donAmt=0;for(const b of q('donAmts').children)b.className='';q('donCustom').hidden=true;q('donCustom').value='';q('donMsg').textContent='후원 금액을 골라 주세요.';q('donate').showModal()}
+function openDonate(){if(!DONATE_URL){const D=q('donate');D.querySelector('.donOld').hidden=true;q('donGo').hidden=true;q('donShop').onclick=()=>{D.close();if(mode==='park')visit(4);else toast('🛍 보리와냥이 샵은 마을에 있어요. 마을로 돌아가서 들러 주세요!',3500)};D.showModal();return}donPubInit();donAmt=0;for(const b of q('donAmts').children)b.className='';q('donCustom').hidden=true;q('donCustom').value='';q('donMsg').textContent='후원 금액을 골라 주세요.';q('donate').showModal()}
 for(const b of q('donAmts').children)b.onclick=()=>{for(const x of q('donAmts').children)x.className=x===b?'on':'';const v=b.dataset.v;q('donCustom').hidden=v!=='custom';donAmt=v==='custom'?0:+v;if(v==='custom')q('donCustom').focus();q('donMsg').textContent=donAmt?donAmt.toLocaleString('ko-KR')+'원을 후원해요. 고마워요 ♡':'금액을 직접 적어 주세요.'}
 q('donCustom').oninput=()=>{donAmt=Math.floor(+q('donCustom').value||0);q('donMsg').textContent=donAmt>=100?donAmt.toLocaleString('ko-KR')+'원을 후원해요. 고마워요 ♡':'100원 이상 적어 주세요.'}
 function donPubInit(){if(q('donPub'))return;const box=el('div',{id:'donPub'},el('p',{className:'dq',textContent:'💌 「고마운 이웃들」 게시판에 닉네임을 남길까요?'}),
@@ -1804,16 +1811,17 @@ const distance=inShop&&!seated?Math.min(zoom,8):seated?(seated.kind==='tv'?7:sea
 const fov=photoCam?42:inside?64:68
 if(C.fov!==fov){C.fov=fov;C.updateProjectionMatrix()}
 if(onIsle||mode==='park'){const want=gazeOn||t<gazeUntil?1:0;skyGaze+=(want-skyGaze)*Math.min(1,dt*1.5)}else skyGaze=0
-if(photoCam){C.position.copy(photoCam.pos);C.lookAt(photoCam.look)}else{const headY=pos.y+1.5,el0=Math.atan2((inside?5.3:5.5)-headY,distance),el=T.MathUtils.clamp(el0+camPitch,-.14,1.25),d=el-el0
+if(photoCam){C.position.copy(photoCam.pos);C.lookAt(photoCam.look)}else{const headY=pos.y+1.5,el0=Math.atan2((inside?5.3:seated&&seated.kind==='camp'?3.4:5.5)-headY,distance),el=T.MathUtils.clamp(el0+camPitch,-.14,1.25),d=el-el0
  camWant.set(pos.x+Math.sin(camYaw)*distance*Math.cos(el),headY+distance*Math.sin(el)-skyGaze*1.5,pos.z+Math.cos(camYaw)*distance*Math.cos(el))
  // 캐릭터와 카메라 사이를 벽·기둥·건물이 가리면 카메라를 그 앞으로 당긴다
  camHead.set(pos.x,headY,pos.z);camDir.subVectors(camWant,camHead);const full=camDir.length()||1;camDir.divideScalar(full);camRay.set(camHead,camDir);camRay.far=full
  hideSmall();const hit=camRay.intersectObjects(occluders(),false)[0],want=hit?Math.max(1.2,hit.distance-.4):full
  camD=want<camD?want:camD+(want-camD)*Math.min(1,dt*3);C.position.copy(camHead).addScaledVector(camDir,Math.min(camD,full));C.position.y=Math.max(.3,C.position.y)
  for(const b of lowBoxes[mode]||[])if(b.containsPoint(C.position))C.position.y=b.max.y+.15   // 의자·탁자처럼 낮은 가구 속으로 카메라가 들어가 화면이 가려지지 않게
- camLook.set(pos.x-Math.sin(camYaw)*5,Math.max(-1,(inside?3.5:1.85)-d*7)+skyGaze*24,pos.z-Math.cos(camYaw)*5);if(starFocus&&onIsle&&t<starFocus.until){const wp=starFocus.g.getWorldPosition(new T.Vector3()),wy=Math.atan2(pos.x-wp.x,pos.z-wp.z);let dy=wy-camYaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));camYaw+=dy*Math.min(1,dt*2.2)
+ camLook.set(pos.x-Math.sin(camYaw)*5,Math.max(-1,(inside?3.5:seated&&seated.kind==='camp'?.55:1.85)-d*7)+skyGaze*24,pos.z-Math.cos(camYaw)*5);if(starFocus&&onIsle&&t<starFocus.until){const wp=starFocus.g.getWorldPosition(new T.Vector3()),wy=Math.atan2(pos.x-wp.x,pos.z-wp.z);let dy=wy-camYaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));camYaw+=dy*Math.min(1,dt*2.2)
   starFocus.k=Math.min(1,(starFocus.k||0)+dt*.8);camLook.lerp(wp,starFocus.k*starFocus.k*(3-2*starFocus.k))}
  C.lookAt(camLook)}
+try{labelFade(dt)}catch{}
 sky.position.copy(C.position)
 for(const [g] of sway)g.visible=Math.hypot(g.position.x-C.position.x,g.position.z-C.position.z)>3.2*g.scale.x
 for(const b of billboards)b.rotation.y=Math.atan2(C.position.x-b.position.x,C.position.z-b.position.z)
@@ -1869,7 +1877,7 @@ const BOARD={x:-3.6,z:16.4}
  const dp=put(g,new T.Mesh(new T.PlaneGeometry(2.2,2.23),new T.MeshBasicMaterial({map:donors,toneMapped:false})),1.17,2.05,.09)
  sp.userData.play='story';dp.userData.play='donors';playPicks.push(sp,dp)
  label(g,'📜 마을 게시판',0,4.68,0,2.6);blocks.push([BOARD.x,BOARD.z,1.6],[BOARD.x-2,BOARD.z-.5,.6],[BOARD.x+2,BOARD.z+.5,.6])})()
-document.body.append(el('dialog',{id:'donorsDlg',className:'menuDlg'},el('h3',{},'💝 고마운 이웃들'),el('p',{className:'sub',textContent:'보리와 냥이의 마을을 함께 지켜 주시는 분들이에요. 정말 고마워요.'}),el('div',{id:'donorList'}),el('p',{className:'sub',textContent:'후원할 때 「닉네임 남기기」를 고르시면 확인 후 이곳에 이름을 올려 드려요.'}),el('button',{type:'button',id:'donorsClose',textContent:'닫기'}),' ',el('button',{type:'button',id:'donorsGo',textContent:'💝 후원하기'})))
+document.body.append(el('dialog',{id:'donorsDlg',className:'menuDlg'},el('h3',{},'💝 고마운 이웃들'),el('p',{className:'sub',textContent:'보리와 냥이의 마을을 함께 지켜 주시는 분들이에요. 정말 고마워요.'}),el('div',{id:'donorList'}),el('p',{className:'sub',textContent:'후원 창구는 앞으로 마을 확장을 위해 열릴 예정이에요. 열리면 이곳에 고마운 이웃들의 이름을 올려 드려요.'}),el('button',{type:'button',id:'donorsClose',textContent:'닫기'}),' ',el('button',{type:'button',id:'donorsGo',textContent:'💝 후원하기'})))
 q('donorsClose').onclick=()=>q('donorsDlg').close();q('donorsGo').onclick=()=>{q('donorsDlg').close();openDonate()}
 function openDonors(){const L=q('donorList');L.replaceChildren(...(DONORS.length?DONORS.map(n=>el('span',{textContent:'♡ '+n})):[el('p',{className:'sub',textContent:'아직 첫 번째 이웃을 기다리고 있어요 🐾'})]));q('donorsDlg').showModal()}
 // ═════════ 🧭 처음 오신 분 가이드 (한 번만 자동 · ⚙ 설정에서 다시 보기) ═════════
@@ -2169,7 +2177,7 @@ for(let i=0;i<PIC_N;i++){const a=-PIC_A+i*(2*PIC_A/(PIC_N-1)),r=PIC_R+1.15,x=Mat
  isleBlocks.push([x,z,.4]);const ig=group(t,0,0,0);picItemsGs.push(ig);picTables.push(t)
  registerIsle(t,isleSpots.length);const ci=i,fx=Math.sin(a),fz=-Math.cos(a);isleSpots.push({name:'캠핑 테이블',act:'간식 올려놓기',x:x-fx*2.2,z:z-fz*2.2,r:.8,fn:()=>openPicnic(ci)})}
 for(const sd of [-1,1]){const a=sd*(PIC_A+.14),x=Math.sin(a)*(PIC_R+.6),z=-6-Math.cos(a)*(PIC_R+.6);pole(isle,0x6b5b52,x,.9,z,.06,1.8);ball(isle,0xffe1a0,x,1.86,z,.16);isleBlocks.push([x,z,.25])}
-label(isle,'🏕️ 바다 보는 캠핑장',0,2.6,-6-PIC_R+3.2,2.9,'bb')
+{const sz=-6-PIC_R+3.2;label(isle,'🏕️ 바다 보는 캠핑장',0,1.75,sz,2.9,0);for(const sx of [-1.25,1.25])pole(isle,0x7a5a46,sx,.8,sz-.04,.05,1.6);isleBlocks.push([-1.25,sz,.2],[1.25,sz,.2])}
 const picOf=o=>{const m=/^(\d+)\|(.+)$/.exec(o.e||'');return m?[+m[1],m[2]]:[0,o.e]}
 function drawPicnic(){picnic=picnic.filter(o=>Date.now()-o.at<PIC_LIFE);picItemsGs.forEach(g=>g.clear());const by={}
  for(const o of picnic){const [ti,e]=picOf(o);(by[ti]=by[ti]||[]).push(e)}
