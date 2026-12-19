@@ -987,7 +987,7 @@ function plan(x,z){
   out.push([bx,bz]);ax=bx;az=bz}
  let head=null,cur=null;for(const [px,pz] of out){const v=new T.Vector3(px,0,pz);if(!head)head=v;else cur.next=v;cur=v}return head}
 function walkTo(x,z,fn,label){held.clear();leaveQueue();standUp();if(Math.hypot(pos.x-x,pos.z-z)<.4){target=null;goal=null;fn&&fn();return}target=plan(x,z);goal={x,z,fn,label};stuck=0}
-function arrive(id){if(id===0)toast('🌳 소망나무 앞이에요. 나무를 누르면 소망 카드를 쓸 수 있어요.');else if(id===1)setMode('room');else if(id===3)joinQueue(mainQ);else if(id===4)enterShop();else openFerry()}
+function arrive(id){if(id===0){try{start.click()}catch{}}else if(id===1)setMode('room');else if(id===3)joinQueue(mainQ);else if(id===4)enterShop();else openFerry()}
 function visit(id){if(voyage)return;if(id===3)return joinQueue(mainQ);const [x,z]=destinations[id];walkTo(x,z,()=>arrive(id),placeNames[id])}
 function isleVisit(i){if(voyage)return;const sp=isleSpots[i];walkTo(sp.x,sp.z,sp.fn,sp.name)}
 function isleWalk(x,z){return Math.hypot(x,z+6)<28.3||Math.abs(x)<1.05&&z>20&&z<31.2}
@@ -1055,9 +1055,9 @@ canvas.onclick=e=>{if(dragged){dragged=false;return}if(voyage)return
   const pp=ray.intersectObjects(playPicks,false)[0];if(pp)return playVisit(pp.object.userData.play)
   const hit=ray.intersectObjects(pickable,false)[0]
   const atTree=Math.hypot(pos.x,pos.z)<6.5   // 소망나무 바로 앞에 서 있을 때만 나무를 눌러 열 수 있다
-  if(hit&&atTree){const sl=hit.object.userData.slot;start.click();choose(sl);return}
+  if(hit){const sl=hit.object.userData.slot;if(atTree){start.click();choose(sl)}else walkTo(destinations[0][0],destinations[0][1],()=>{start.click();choose(sl)},'소망나무');return}
   const site=ray.intersectObjects(sites.filter(o=>o.visible),true)[0]
-  if(site&&site.object.userData.site===0){if(atTree){start.click();return}}
+  if(site&&site.object.userData.site===0){if(atTree)start.click();else walkTo(destinations[0][0],destinations[0][1],()=>start.click(),'소망나무');return}
   else if(site&&site.object.userData.site!==undefined&&site.object.userData.site<destinations.length)return visit(site.object.userData.site)
  }
  if(inside){let hit=ray.intersectObjects([...hits,...reels.surfaces],false)[0];if(hit){let item=hit.object.userData;return item.reel===undefined?edit(item.index):reels.open(item.reel)}}
@@ -1868,7 +1868,7 @@ const GUIDE=[
  {t:'🌏 지도',d:'가고 싶은 곳을 지도에서 눌러 바로 걸어가요.<br><span class="nw">소망나무 · 추억미술관 · 보리네컷 샵</span><br><span class="nw">놀이터 · 선착장 · 매표소</span>',sel:'#route .mapNav'},
  {t:'마을에서 할 수 있는 일',d:'🌳 <b>소망나무</b>에 소망 카드 달기 (1인 1장 · 일주일)<br>🖼 <b>추억미술관</b>에 <span class="nw">우리 반려동물 자랑하고 반응하기 (3일)</span><br>📸 <b>보리네컷</b>으로 무료 네컷 찍기 · 🍪 <b>간식 코너</b><br>🎈 <b>놀이터</b>에서 그네·미끄럼틀 타고 <span class="nw">풍선 띄우기 (1시간)</span>',face:1},
  {t:'⛴ 오늘도(島)로 가는 법',d:'① 선착장 <b>매표소</b>에서 승선권을 발권해요<br>② 선착장에서 <b>배 타기</b><br>승선권은 편도 1장 · 발권 후 3일 동안 쓸 수 있어요.<br>돌아올 땐 오늘도 매표소에서 다시 발권해요.',face:1},
- {t:'오늘도(島)에서',d:'🕯️ <b>오늘도 추모관</b> · <span class="nw">나만의 추모함 분양받고 꾸미기</span><br>✦ <b>별의 언덕</b> · <span class="nw">그리운 이름으로 별 띄우기</span> <span class="nw">(내리기 전까지)</span><br>✉ <b>하늘 우체국</b> · 편지를 보내면 1시간 뒤 답장이 와요<br>🏛 <b>기억의 전당</b> · 소파와 TV, 카페가 있는 쉼터',face:1},
+ {t:'오늘도(島)에서',d:'🕯️ <b>오늘도 추모관</b> · <span class="nw">나만의 추모함 분양받고 꾸미기</span><br>✦ <b>별의 언덕</b> · <span class="nw">그리운 이름으로 별 띄우기</span><br>✉ <b>하늘 우체국</b> · <span class="nw">1시간 뒤 편지에 답장이 와요</span><br>🏛 <b>기억의 전당</b> · 소파와 TV, 카페가 있는 쉼터',face:1},
  {t:'오른쪽 버튼',d:'🧘 앉기 · 💬 오늘의 상황(머리 위 한마디) · 📬 편지함<br>🎒 가방(승선권·간식) · ☁ 하늘 보기 · ⚙ 설정',sel:'#actions'},
  {t:'이제 천천히 둘러보세요 🐾',d:'이 안내는 <b>⚙ 설정 → 🧭 가이드 다시 보기</b>에서<br><span class="nw">언제든 다시 볼 수 있어요.</span><br>오늘도, 좋은 하루 보내세요.',face:1}]
 document.body.append(el('dialog',{id:'guide'},el('div',{className:'gSpot'}),el('div',{className:'gCard'},el('img',{className:'gFace',src:'assets/face-open.png',alt:''}),el('p',{className:'gStep'}),el('h3',{className:'gT'}),el('p',{className:'gD'}),el('div',{className:'gDots'}),el('div',{className:'gBtns'},el('button',{type:'button',className:'gSkip',textContent:'건너뛰기'}),el('button',{type:'button',className:'gPrev',textContent:'이전'}),el('button',{type:'button',className:'gNext',textContent:'다음'})))))
