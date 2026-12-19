@@ -1026,7 +1026,7 @@ q('statusOff').onclick=()=>{q('words').value='';q('say').close()}
 q('say').onclose=()=>{const v=q('words').value.trim();if(v!==myStatusText)setStatus(v)}
 window.onkeydown=e=>{if(modal()||e.repeat||voyage)return;held.add(e.code);if(e.code==='Enter'){e.preventDefault();q('talk').click()}if(e.code==='KeyE')interact()}
 window.onkeyup=e=>held.delete(e.code);window.onblur=()=>held.clear()
-let ray=new T.Raycaster(),zoom=innerWidth<600?9.8:10.2   // 휴대폰은 캐릭터가 4%쯤 더 크게 보이게
+let ray=new T.Raycaster(),zoom=10.2
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom+e.deltaY*(e.ctrlKey?.03:.008),ZMIN,ZMAX)},{passive:false})
 // 📱 두 손가락으로 벌리고 오므려 확대·축소 (휴대폰 · 터치스크린)
 const ZMIN=5,ZMAX=17,touchP=new Map();let pinchD=0
@@ -1796,7 +1796,7 @@ const hint=voyage?(voyage.dest==='isle'?'⛴ 오늘도로 건너가는 중…':'
  :onIsle?(isleNear>=0?isleSpots[isleNear].name+' · '+isleSpots[isleNear].act+' · E':goal?goal.label+' 앞으로 걸어가는 중…':'오늘도에 오신 걸 환영해요 · 가고 싶은 곳을 누르면 걸어가요')
  :goal?goal.label+' 앞으로 걸어가는 중…':near===1?'문으로 걸어가면 자동 입장 · E':near===0&&pickable.length?'나무에 달린 카드를 눌러 읽어보세요 · E 소망 달기':near>=0?placeNames[near]+' · '+actions[near]+' · E':'건물을 누르면 그 앞까지 걸어가요 · 드래그로 화면 회전'
 if(q('hint').textContent!==hint)q('hint').textContent=hint
-const distance=inShop&&!seated?Math.min(zoom,8):seated?(seated.kind==='tv'?7:seated.kind==='ground'?Math.min(zoom,8.5):5.6):Math.max(inside?zoom+1:zoom,Math.min(15,8/C.aspect))
+const distance=inShop&&!seated?Math.min(zoom,8):seated?(seated.kind==='tv'?7:seated.kind==='ground'?Math.min(zoom,8.5):5.6):Math.min(18,(inside?zoom+1:zoom)*(C.aspect<1?Math.min(1.5,Math.max(1,.75/C.aspect)):1))
 const fov=photoCam?42:inside?64:68
 if(C.fov!==fov){C.fov=fov;C.updateProjectionMatrix()}
 if(onIsle||mode==='park'){const want=gazeOn||t<gazeUntil?1:0;skyGaze+=(want-skyGaze)*Math.min(1,dt*1.5)}else skyGaze=0
