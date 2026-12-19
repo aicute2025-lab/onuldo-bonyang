@@ -355,7 +355,7 @@ const avatar=(()=>{
   root.rotation.z=(v.side?0:sn*.03)*amp
   root.rotation.y=Math.atan2(C.position.x-hero.position.x,C.position.z-hero.position.z)-hero.rotation.y
  }
- return {tick,sit}
+ return {tick,sit,side:v=>{if(!sitPose)show(v)}}
 })()
 // 강아지: 견종별 8방향 PNG 그대로 사용 (고양이 모드일 땐 기존 모양 유지). 헤더에서 견종 선택
 const pup=(()=>{
@@ -907,7 +907,7 @@ function findMyStar(){if(!onIsle)return toast('별은 오늘도 섬의 밤하늘
  toast('✦ '+stars[i].name+' 별은 여기 있어요'+(mine.length>1?' ('+(focusI+1)+'/'+mine.length+') · 한 번 더 누르면 다음 별':''),4000)}
 function isleTick(dt,t){
  if(starRing.visible){starRing.scale.setScalar(4.2+Math.sin(t*4)*.5);starRing.material.rotation=t*.5;if(!starFocus||t>starFocus.until+6)starRing.visible=false}
- tvTick(dt);if(seated&&seated.kind==='camp'){const fx=-Math.sin(seated.yaw),fz=-Math.cos(seated.yaw),front=(C.position.x-seated.x)*fx+(C.position.z-seated.z)*fz>.3;if(front!==seated.front){seated.front=front;if(front){pos.y=0;avatar.sit('edge',seated.seat,new T.Vector3(fx,0,fz))}else{avatar.sit(null);pos.y=-.25}}}
+ tvTick(dt);if(seated&&seated.kind==='camp'){const fx=-Math.sin(seated.yaw),fz=-Math.cos(seated.yaw),front=(C.position.x-seated.x)*fx+(C.position.z-seated.z)*fz>.3;if(front!==seated.front){seated.front=front;if(front){pos.y=0;avatar.sit('edge',seated.seat,new T.Vector3(fx,0,fz))}else{avatar.sit(null);avatar.side('back');pos.y=-.25}}}
  if(seated&&seated.kind==='massage'){seated.g.position.x=seated.gx+Math.sin(t*42)*.014;pos.y=Math.abs(Math.sin(t*37))*.02}
  orb.position.y=halo.position.y=orbGlow.position.y=2.6+Math.sin(t*1.6)*.12;halo.rotation.z=t*.6
  for(let i=rising.length-1;i>=0;i--){const r=rising[i];r.t+=dt;const k=Math.min(1,r.t/4.5),e=1-Math.pow(1-k,3);r.g.position.lerpVectors(r.from,r.to,e);if(k>=1){rising.splice(i,1);if(r.drop)r.g.removeFromParent()}}
@@ -1191,7 +1191,7 @@ function queueTick(Q,dt){if(!((Q.parent===park&&mode==='park')||(Q.parent===isle
 
 // ── 앉기 (소파 · 안마의자)
 function sitDown(s){leaveQueue();standUp();seated=s;target=null;goal=null;held.clear();pos.set(s.x,0,s.z);hero.rotation.y=s.yaw;if(s.cam!==undefined)camYaw=s.cam
- if(s.kind==='camp'){s.front=false;avatar.sit(null);pos.y=-.25}else avatar.sit('edge',s.seat,new T.Vector3(-Math.sin(s.yaw),0,-Math.cos(s.yaw)));dog.position.set(s.x+(s.dx||0),0,s.z+(s.dz||0));toast(s.msg,3200)}
+ if(s.kind==='camp'){s.front=false;avatar.sit(null);avatar.side('back');pos.y=-.25}else avatar.sit('edge',s.seat,new T.Vector3(-Math.sin(s.yaw),0,-Math.cos(s.yaw)));dog.position.set(s.x+(s.dx||0),0,s.z+(s.dz||0));toast(s.msg,3200)}
 const GROUND=['cross','hug','lounge','lean'];let groundI=0
 function groundSit(){if(voyage||inside)return
  if(seated&&seated.kind==='ground'){groundI=(groundI+1)%GROUND.length;avatar.sit(GROUND[groundI]);return}
