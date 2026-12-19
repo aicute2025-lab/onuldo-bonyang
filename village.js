@@ -216,7 +216,7 @@ const pierZ0=SEA_Z+1.6,pierZ1=SEA_Z-6.5
 box(park,0x8a5a3c,0,-.02,(pierZ0+pierZ1)/2,2.4,.1,pierZ0-pierZ1)
 for(const z of [pierZ0-1,pierZ0-3.5,pierZ0-6,pierZ1+.3])for(const sx of [-1.3,1.3])pole(park,wood,sx,.15,z,.12,1)
 // 매표소 (8방향 그림): 선착장 입구 오른쪽, 정면이 마을(남쪽)을 봄
-const boothB=still(park,'dock-maeulro',6.4,{x:6.4,z:SEA_Z+2.4,yaw:0,lift:-.25,face:true,data:{site:3}});blocks.push([6.4,SEA_Z+2.4,3])   // 마을로 선착장 (오늘도로 떠나는 곳);sites.push(boothB.holder)
+const boothB=still(park,'dock-maeulro',6.4,{x:6.4,z:SEA_Z+2.4,yaw:0,lift:-.25,face:true,data:{site:3}});blocks.push([6.4,SEA_Z+2.4,3]);sites.push(boothB.holder)   // 마을로 선착장 매표소 (누르면 발권)
 // 멀리 보이는 오늘도
 ;(()=>{const g=group(park,0,0,-78);ball(g,0x6f9a74,0,-.4,0,16,2.4,11);ball(g,0xe6d3ad,0,-.7,0,17.5,1.8,12.5)
  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;pole(g,0xfbf3e3,Math.sin(a)*3.6,2.2,Math.cos(a)*3.6,.16,3.6)}
