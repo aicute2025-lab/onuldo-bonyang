@@ -331,3 +331,6 @@ html.owner #artAdmin,html.owner #reelAdmin{display:inline-block!important}
 .tvCard{background:#fff;border:1px solid #efe1c9;border-radius:14px;padding:10px;display:grid;gap:6px}
 .tvCard img,.tvCard video{width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:#f6efe3}
 .tvCard p{margin:0;font-size:13px}.tvCard .tvBodyTx{white-space:pre-wrap;color:#4a3426}
+.picGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.picGrid button{display:grid;gap:2px;padding:8px 4px;background:#fff;border:1px solid #efe4d2;box-shadow:none;text-align:center}
+.picGrid .emo{font-size:26px}.picGrid small{font-size:11px;color:#7a5a44}

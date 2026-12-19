@@ -1941,7 +1941,7 @@ async function netInit(){try{
   setInterval(()=>netPullAll(false),45000)
  }catch(e){console.warn('함께 쓰는 마을 연결 실패',e)}}
 function netBump(what){try{NET.ch&&NET.ch.send({type:'broadcast',event:'refresh',payload:{what}})}catch{}}
-async function netPullAll(first){await Promise.allSettled([netTvPull(),netPullStars(first),netPullBalloons(),netPullAltar(),netPullWishes(first),netPullArt(first),netPullNiches(first)])}
+async function netPullAll(first){await Promise.allSettled([netTvPull(),netPullPicnic(),netPullStars(first),netPullBalloons(),netPullAltar(),netPullWishes(first),netPullArt(first),netPullNiches(first)])}
 async function netDel(table,id,what){if(!NET.ready||!id)return;const {error}=await NET.sb.from(table).delete().eq('id',id);if(!error)netBump(what)}
 async function netUpload(dataUrl){const blob=await (await fetch(dataUrl)).blob(),path=NET.uid+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg'
  const {error}=await NET.sb.storage.from('photos').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false});if(error)throw error
@@ -2053,7 +2053,7 @@ function remTick(){const now=performance.now()/1000
  requestAnimationFrame(remTick)}
 function netLive(){const ch=NET.ch=NET.sb.channel('onuldo-village',{config:{presence:{key:NET.uid},broadcast:{self:false}}})
  ch.on('broadcast',{event:'pos'},({payload:p})=>{if(!p||p.id===NET.uid)return;const R=REM[p.id]||remMake(p.id);R.tx=p.x;R.tz=p.z;R.meta.m=p.m;R.seen=Date.now();if(!R.placed){R.g.position.set(p.x,0,p.z);R.placed=true}})
- ch.on('broadcast',{event:'refresh'},({payload:p})=>{const f={stars:netPullStars,balloons:netPullBalloons,altar:netPullAltar,wishes:netPullWishes,art:netPullArt,niches:netPullNiches,tv:netTvPull}[p&&p.what];f&&f(false)})
+ ch.on('broadcast',{event:'refresh'},({payload:p})=>{const f={stars:netPullStars,balloons:netPullBalloons,altar:netPullAltar,wishes:netPullWishes,art:netPullArt,niches:netPullNiches,tv:netTvPull,picnic:netPullPicnic}[p&&p.what];f&&f(false)})
  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState(),alive=new Set()
   for(const id in st){if(id===NET.uid)continue;alive.add(id);const meta=st[id][st[id].length-1]||{};const R=REM[id]||remMake(id),old=JSON.stringify(R.meta)
    R.meta={...R.meta,...meta};R.seen=Date.now();if(meta.x!=null&&!R.placed){R.tx=meta.x;R.tz=meta.z;R.g.position.set(meta.x,0,meta.z);R.placed=true}
@@ -2134,6 +2134,44 @@ async function renderTvAdmin(B){const r=await NET.sb.from('tv_posts').select('*'
   up.onclick=()=>swap(i-1);dn.onclick=()=>swap(i+1);rm.onclick=async()=>{if(!confirm('방송 순서에서 내릴까요?'))return;await NET.sb.from('tv_posts').update({status:'rejected'}).eq('id',x.id);tvRmFile(x.media_url);renderTv()}
   box.append(card(x,[el('span',{className:'sub',textContent:(i+1)+'번째'}),up,dn,rm]))})}
 function tvRmFile(url){try{if(!url)return;const k=url.split('/object/public/tv/')[1];if(k)NET.sb.storage.from('tv').remove([decodeURIComponent(k)])}catch{}}
+
+// ═════════ 🏕️ 바다를 바라보는 캠핑 의자 10개 + 피크닉 테이블 (기억의 전당 뒤편) ═════════
+const PIC_R=25,PIC_T=27.1,PIC_N=10,PIC_A=.62,PIC_COL=[0x9ed9c6,0xffb3a7,0xffe08a,0xc9b8f0,0xa8d4ff,0xffc7dc,0xb9e3a8,0xffcf9e,0xd2c2ff,0x9fe0e6]
+function campChair(x,z,a,col){const g=group(isle,x,0,z);g.rotation.y=-a;const fr=0x6b5b52,fab=col
+ for(const sx of [-.33,.33]){for(const r of [.55,-.55]){const l=box(g,fr,sx,.24,0,.035,.62,.035);l.rotation.x=r}box(g,fr,sx,.5,.02,.04,.04,.5)}
+ box(g,fab,0,.4,0,.6,.05,.5);const bk=box(g,fab,0,.72,.26,.6,.56,.05);bk.rotation.x=-.22
+ for(const sx of [-.36,.36])box(g,fr,sx,.6,-.02,.05,.04,.46)
+ box(g,0xfffaf0,0,.62,.2,.36,.14,.12).rotation.x=-.22;g.scale.setScalar(1.2);return g}
+const picG=group(isle,0,0,0)
+for(let i=0;i<PIC_N;i++){const a=-PIC_A+i*(2*PIC_A/(PIC_N-1)),x=Math.sin(a)*PIC_R,z=-6-Math.cos(a)*PIC_R,col=PIC_COL[i%PIC_COL.length]
+ const g=campChair(x,z,a,col);isleBlocks.push([x,z,.45])
+ const fx=Math.sin(a),fz=-Math.cos(a),s={kind:'camp',x,z,seat:.55,yaw:-a,cam:-a+.38,dx:-Math.cos(a)*.7,dz:-Math.sin(a)*.7,ox:x-fx*1.1,oz:z-fz*1.1,g,gx:x,gz:z,msg:'🏕️ 캠핑 의자에 앉아 바다를 보는 중 · 움직이면 일어나요'};sitSpots.push(s)
+ registerIsle(g,isleSpots.length);isleSpots.push({name:'캠핑 의자',act:'앉아서 바다 보기',x:x-fx*1.1,z:z-fz*1.1,r:.9,fn:()=>sitDown(s)})}
+// 테이블 · 러그 · 랜턴
+const tX=0,tZ=-6-PIC_T
+shape(isle,new T.CylinderGeometry(2.3,2.3,.02,48),0xfff1dc,tX,.012,tZ+.4,1,1,1);shape(isle,new T.CylinderGeometry(2.05,2.05,.022,48),0xf6c7a6,tX,.014,tZ+.4,1,1,1)
+const picTable=group(isle,tX,0,tZ)
+shape(picTable,new T.CylinderGeometry(.95,.95,.08,36),0xd9a877,0,.72,0,1,1,1);shape(picTable,new T.CylinderGeometry(.98,.98,.03,36),0xf3e2c6,0,.77,0,1,1,1)
+for(const [lx,lz] of [[-.55,-.55],[.55,-.55],[-.55,.55],[.55,.55]]){const l=pole(picTable,0x8a6a52,lx,.36,lz,.05,.72);l.rotation.z=lx>0?-.12:.12}
+pole(picTable,0x6b5b52,.6,.92,-.2,.05,.2);ball(picTable,0xffe6a0,.6,1.06,-.2,.12);const picLamp=new T.PointLight(0xffc878,6,6,2);picLamp.position.set(.6,1.2,-.2);picTable.add(picLamp)
+for(const sd of [-1,1]){const a=sd*(PIC_A+.12),x=Math.sin(a)*(PIC_R+.6),z=-6-Math.cos(a)*(PIC_R+.6);pole(isle,0x6b5b52,x,.9,z,.06,1.8);ball(isle,0xffe1a0,x,1.86,z,.16);isleBlocks.push([x,z,.25])}
+label(isle,'🏕️ 바다 보는 캠핑장',tX,2.05,tZ-1.1,2.9,'bb')
+isleBlocks.push([tX,tZ,1.15])
+const picItemsG=group(picTable,0,0,0);let picnic=[];const PIC_LIFE=864e5
+function drawPicnic(){picItemsG.clear();picnic=picnic.filter(o=>Date.now()-o.at<PIC_LIFE);picnic.slice(-24).forEach((o,i)=>{const sp=emoSprite(o.e),ring=i<8?0:i<20?1:2,k=ring?(ring===1?i-8:i-20):i,n=ring===0?8:ring===1?12:4,r=ring===0?.36:ring===1?.72:.12,an=k/n*Math.PI*2+ring*.3;sp.position.set(Math.cos(an)*r,.92,Math.sin(an)*r);sp.scale.multiplyScalar(.85);picItemsG.add(sp)})}
+registerIsle(picTable,isleSpots.length);isleSpots.push({name:'피크닉 테이블',act:'간식 올려놓기',x:tX,z:tZ+1.6,r:1.2,fn:()=>openPicnic()})
+document.body.append(el('dialog',{id:'picDlg',className:'menuDlg'},el('h3',{},'🧺 피크닉 테이블'),el('p',{className:'sub',textContent:'가방에 있는 간식과 소품을 테이블에 올려 함께 나눠요. 올린 건 하루 동안 놓여 있어요.'}),el('div',{className:'menuList',id:'picList'}),el('p',{className:'sub',id:'picMsg'}),el('button',{type:'button',id:'picClose',textContent:'닫기'})))
+q('picClose').onclick=()=>q('picDlg').close()
+function openPicnic(){q('picMsg').textContent='';renderPicnic();q('picDlg').showModal()}
+function renderPicnic(){const L=q('picList');L.replaceChildren();const have=ALL_ITEMS.filter(([id])=>inv[id]>0)
+ L.append(el('p',{className:'sub',textContent:'지금 테이블 위: '+(picnic.length?picnic.slice(-12).map(o=>o.e).join(' '):'아직 비어 있어요')}))
+ if(!have.length){L.append(el('p',{className:'sub',textContent:'🎒 가방이 비어 있어요. 🍪 마을 샵 간식 코너나 💐 꽃 · 기념품 가게에서 골라 오세요.'}));return}
+ const g=el('div',{className:'picGrid'});for(const [id,e,n] of have){const b=el('button',{type:'button'},el('span',{className:'emo',textContent:e}),el('small',{textContent:n+' ×'+inv[id]}));b.onclick=()=>{inv[id]--;saveInv();const o={e,at:Date.now()};picnic.push(o);savePic();drawPicnic();netPicAdd(o);q('picMsg').textContent=e+' '+n+'을(를) 테이블에 올렸어요!';renderPicnic()};g.append(b)}L.append(g)}
+const savePic=()=>{try{localStorage.setItem('picnicItems',JSON.stringify(picnic))}catch{}}
+try{picnic=JSON.parse(localStorage.getItem('picnicItems')||'[]')}catch{};drawPicnic()
+async function netPullPicnic(){if(!NET.ready||NET.noPicnic)return;const {data,error}=await NET.sb.from('picnic_items').select('id,emoji,created_at').gt('created_at',new Date(Date.now()-PIC_LIFE).toISOString()).order('created_at');if(error){if(/picnic_items|relation/.test(error.message||''))NET.noPicnic=true;return}
+ picnic=data.map(r=>({id:r.id,e:r.emoji,at:tsOf(r.created_at)}));savePic();drawPicnic();if(q('picDlg').open)renderPicnic()}
+async function netPicAdd(o){if(!NET.ready||NET.noPicnic)return;const r=await NET.sb.from('picnic_items').insert({emoji:o.e}).select('id').single();if(r.data){o.id=r.data.id;netBump('picnic')}}
 function netCount(n){let b=document.getElementById('onlineBadge');if(!b){b=el('span',{id:'onlineBadge'});const h=document.querySelector('header'),c=h.querySelector('.crBadge');c?c.before(b):h.append(b)}b.textContent='👥 '+n}
 setTimeout(netInit,600)
 setTimeout(()=>{const c=document.getElementById('bootCover');if(c){c.classList.add('out');setTimeout(()=>c.remove(),700)}},350)
