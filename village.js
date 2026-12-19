@@ -1810,7 +1810,7 @@ if(myStatus){myStatus.visible=!voyage||true;myStatus.position.set(pos.x,pos.y+(s
 sun.position.set(pos.x-8,14,pos.z+6);sun.target.position.set(pos.x,0,pos.z)
 for(const m of pickable)m.rotation.z=.045*Math.sin(t*1.4+m.userData.slot)
 R.render(S,C);if(grabCb){const cb=grabCb;grabCb=null;cb()}requestAnimationFrame(loop)}
-loop();main.classList.add('live');document.title='보리와냥이 추억마을 · 3D';document.querySelector('header').firstChild.textContent='🐾 오늘도 보냥'
+loop();main.classList.add('live');document.title='오늘도 보냥';document.querySelector('header').firstChild.textContent='🐾 오늘도 보냥'
 
 // ═════════ 📖 보리와 냥이 이야기 (첫 방문 오프닝 · 게시판 · 설정에서 다시 보기) ═════════
 const STORY=[['우리는 매일 누군가를 만나고, 사랑하고,','그렇게 하루하루 추억을 쌓아 갑니다.'],
