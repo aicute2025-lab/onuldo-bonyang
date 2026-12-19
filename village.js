@@ -24,7 +24,7 @@ const group=(p,x=0,y=0,z=0)=>put(p,new T.Group(),x,y,z),park=group(S),room=group
 const sphere=new T.SphereGeometry(1,24,18),cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(1,1,1,20)
 function shape(p,g,c,x,y,z,w,h,d){let m=put(p,new T.Mesh(g,materials[c]??=new T.MeshStandardMaterial({color:c,roughness:.86})),x,y,z);m.scale.set(w,h,d);return m}
 const ball=(p,c,x,y,z,w,h=w,d=w)=>shape(p,sphere,c,x,y,z,w,h,d),box=(p,c,x,y,z,w,h,d)=>shape(p,cube,c,x,y,z,w,h,d),pole=(p,c,x,y,z,r,h)=>shape(p,cyl,c,x,y,z,r,h,r)
-function label(p,s,x,y,z,w,o){let cn=document.createElement('canvas');cn.width=512;cn.height=112;let ctx=cn.getContext('2d');ctx.fillStyle='#70442e';ctx.beginPath();ctx.roundRect(2,2,508,108,36);ctx.fill();ctx.fillStyle='#fff3cc';ctx.font='bold 55px sans-serif';ctx.textAlign='center';ctx.fillText(s,256,76,472);let map=new T.CanvasTexture(cn);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;let m=put(p,new T.Mesh(labelGeo,new T.MeshBasicMaterial({map,transparent:true,alphaTest:.05,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2})),x,y,z);m.scale.set(w,w*.22,1)
+function label(p,s,x,y,z,w,o){let cn=document.createElement('canvas');cn.width=1024;cn.height=224;let ctx=cn.getContext('2d');ctx.fillStyle='#6a3f29';ctx.beginPath();ctx.roundRect(4,4,1016,216,72);ctx.fill();ctx.strokeStyle='#f3cf95';ctx.lineWidth=8;ctx.beginPath();ctx.roundRect(14,14,996,196,62);ctx.stroke();let fs=112;ctx.font='800 '+fs+'px "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif';while(ctx.measureText(s).width>930&&fs>60){fs-=4;ctx.font='800 '+fs+'px "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif'}ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#2a140a99';ctx.shadowBlur=10;ctx.shadowOffsetY=4;ctx.fillStyle='#fff7dc';ctx.fillText(s,512,118,940);let map=new T.CanvasTexture(cn);map.colorSpace=T.SRGBColorSpace;map.anisotropy=R.capabilities.getMaxAnisotropy();let m=put(p,new T.Mesh(labelGeo,new T.MeshBasicMaterial({map,transparent:true,alphaTest:.05,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2})),x,y,z);m.scale.set(w,w*.22,1)
  if(o==='bb')faceStills.push(m);else if(typeof o==='number')m.rotation.y=o
  return m}
 const labelGeo=new T.PlaneGeometry(1,1)
@@ -466,7 +466,7 @@ function paint(i){
  const f=frames[i],d=read(i),{w,h}=f.userData
  f.scale.set(w,h,1)
  if(f.sign){f.sign.removeFromParent();f.sign.material.map.dispose();f.sign.material.dispose()}
- f.sign=label(f.parent,d.name||names[i],0,-h/2-.37,.2,1.16)
+ f.sign=label(f.parent,d.name||names[i],0,-h/2-.42,.2,1.55)
  if(!d.pic||d.status==='reported'){f.material.map=null;f.material.needsUpdate=true;return}
  let tex=new T.TextureLoader().load(d.pic,t=>{
   const a=t.image.width/t.image.height
@@ -1846,21 +1846,21 @@ q('story').addEventListener('click',e=>{if(e.target.closest('button'))return;if(
 q('story').querySelector('.stSkip').onclick=closeStory;q('story').querySelector('.stGo').onclick=closeStory
 // 마을 입구 게시판: 왼쪽 「보리와 냥이 이야기」 · 오른쪽 「고마운 이웃들」
 const BOARD={x:-3.6,z:16.4}
-;(()=>{const g=group(park,BOARD.x,0,BOARD.z);g.rotation.y=.25
+;(()=>{const g=group(park,BOARD.x,0,BOARD.z);g.rotation.y=.25;g.scale.setScalar(1.15)
  for(const sx of [-2.25,2.25])pole(g,0x8a5a3c,sx,1.5,0,.12,3)
  box(g,0x9c6a44,0,2.05,0,4.8,2.5,.16);box(g,0x7a4f30,0,3.42,0,5.2,.22,.5);{const sh=new T.Shape();sh.moveTo(-2.7,0);sh.lineTo(0,.72);sh.lineTo(2.7,0);sh.lineTo(-2.7,0);const ge=new T.ExtrudeGeometry(sh,{depth:.56,bevelEnabled:false});ge.translate(0,0,-.28);shape(g,ge,0x7a4f30,0,3.53,0,1,1,1)
   for(const sd of [-1,1]){const r=box(g,0x5e3a22,sd*1.36,3.92,0,2.92,.12,.66);r.rotation.z=-sd*Math.atan2(.72,2.7)}}
- const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
+ const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const cx=c.getContext('2d');cx.scale(2,2);fn(cx);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
  const F='"Pretendard","Malgun Gothic",sans-serif'
  const story=mk(512,520,x=>{x.fillStyle='#fff8ea';x.fillRect(0,0,512,520);x.strokeStyle='#e6cfa6';x.lineWidth=10;x.strokeRect(5,5,502,510)
-  x.fillStyle='#7a4f30';x.font='800 40px '+F;x.textAlign='center';x.fillText('📖 보리와 냥이 이야기',256,72)
-  x.fillStyle='#5a4030';x.font='26px '+F;['우리는 매일 누군가를 만나고,','사랑하고, 추억을 쌓아 갑니다.','','그 마음들이 길을 잃지 않도록','보리와 냥이가','작은 마을을 지었습니다.','','오늘도 보냥? 내일도 보냥?'].forEach((l,i)=>x.fillText(l,256,140+i*40))
-  x.fillStyle='#c4572f';x.font='700 24px '+F;x.fillText('눌러서 전체 이야기 읽기 ›',256,488)})
+  x.fillStyle='#6a3f22';x.font='800 42px '+F;x.textAlign='center';x.fillText('📖 보리와 냥이 이야기',256,72)
+  x.fillStyle='#4a3020';x.font='600 29px '+F;['우리는 매일 누군가를 만나고,','사랑하고, 추억을 쌓아 갑니다.','','그 마음들이 길을 잃지 않도록','보리와 냥이가','작은 마을을 지었습니다.','','오늘도 보냥? 내일도 보냥?'].forEach((l,i)=>x.fillText(l,256,140+i*40))
+  x.fillStyle='#b8461f';x.font='800 27px '+F;x.fillText('눌러서 전체 이야기 읽기 ›',256,488)})
  const donors=mk(512,520,x=>{x.fillStyle='#fff3f5';x.fillRect(0,0,512,520);x.strokeStyle='#f3c6d0';x.lineWidth=10;x.strokeRect(5,5,502,510)
-  x.fillStyle='#b4466a';x.font='800 40px '+F;x.textAlign='center';x.fillText('💝 고마운 이웃들',256,72);x.fillStyle='#8a5a6a';x.font='22px '+F;x.fillText('이 마을을 함께 지켜 주시는 분들',256,110)
-  if(!DONORS.length){x.fillStyle='#a08080';x.font='26px '+F;x.fillText('첫 번째 이웃을',256,250);x.fillText('기다리고 있어요 🐾',256,290)}
+  x.fillStyle='#a8325a';x.font='800 42px '+F;x.textAlign='center';x.fillText('💝 고마운 이웃들',256,72);x.fillStyle='#7a4a5a';x.font='600 24px '+F;x.fillText('이 마을을 함께 지켜 주시는 분들',256,110)
+  if(!DONORS.length){x.fillStyle='#8a6060';x.font='600 30px '+F;x.fillText('첫 번째 이웃을',256,250);x.fillText('기다리고 있어요 🐾',256,290)}
   else{x.fillStyle='#5a3a4a';x.font='700 26px '+F;DONORS.slice(0,24).forEach((n,i)=>x.fillText('♡ '+n,i%2?372:140,160+Math.floor(i/2)*28,210));if(DONORS.length>24){x.font='22px '+F;x.fillText('외 '+(DONORS.length-24)+'분',256,470)}}
-  x.fillStyle='#c4572f';x.font='700 24px '+F;x.fillText('눌러서 명단 보기 · 후원하기 ›',256,500)})
+  x.fillStyle='#b8461f';x.font='800 26px '+F;x.fillText('눌러서 명단 보기 · 후원하기 ›',256,500)})
  const sp=put(g,new T.Mesh(new T.PlaneGeometry(2.2,2.23),new T.MeshBasicMaterial({map:story,toneMapped:false})),-1.17,2.05,.09)
  const dp=put(g,new T.Mesh(new T.PlaneGeometry(2.2,2.23),new T.MeshBasicMaterial({map:donors,toneMapped:false})),1.17,2.05,.09)
  sp.userData.play='story';dp.userData.play='donors';playPicks.push(sp,dp)
