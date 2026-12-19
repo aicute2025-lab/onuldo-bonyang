@@ -2102,7 +2102,9 @@ document.body.append(el('dialog',{id:'tvDlg',className:'menuDlg'},el('h3',{},'�
 q('tvClose').onclick=()=>q('tvDlg').close()
 function openTv(){q('tvDlg').showModal();renderTv();netTvPull()}
 const TV_ST={pending:'⏳ 관리자 확인 중',approved:'📋 방송 대기 중',aired:'📺 방송됨',rejected:'🙅 방송되지 않았어요'}
-async function renderTv(){const B=q('tvBody');B.replaceChildren()
+let tvRid=0
+async function renderTv(){const rid=++tvRid,B=el('div');try{await renderTvInto(B)}finally{if(rid===tvRid)q('tvBody').replaceChildren(...B.childNodes)}}
+async function renderTvInto(B){
  B.append(el('p',{className:'sub',innerHTML:'보고 싶은 사람에게 보내는 <b>영상 편지</b>처럼, 글과 사진 · 영상을 로비 TV에 띄워요.<br>관리자가 확인한 뒤 차례대로 <b>3시간씩</b> 방송돼요.'}))
  B.append(el('p',{className:'sub',textContent:(tvAir?'지금 방송 중 · From. '+(tvAir.nick||'이웃')+'  ·  ':'')+'대기 '+tvWaiting+' / '+TV_MAX+'팀'}))
  if(!NET.ready){B.append(el('p',{className:'sub',textContent:'마을에 연결하는 중이에요. 잠시 후 다시 열어 주세요.'}));return}
