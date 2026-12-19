@@ -351,3 +351,11 @@ dialog h2,dialog h3,dialog .sub,#guide .gT,#story .stBody p,#hint{word-break:kee
 
 #story .stTap,#story .stDots{position:absolute!important}
 #story .stTap{bottom:64px}#story .stDots{bottom:34px}
+
+/* 🤳 셀카 확인 창 */
+#cut4 .selfieAsk{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#2a1a2a66;border-radius:inherit}
+#cut4 .selfieCard{background:#fffaf2;border-radius:20px;padding:20px 18px 16px;max-width:300px;text-align:center;box-shadow:0 12px 34px #3a1a2a55;word-break:keep-all}
+#cut4 .selfieCard b{font-size:17px;color:#6b3a4a}#cut4 .selfieCard p{font-size:14px;color:#6b5040;margin:10px 0 14px;line-height:1.5}
+#cut4 .selfieBtns{display:flex;gap:8px;justify-content:center}#cut4 .selfieBtns .go{background:#ff9fb8!important;color:#fff!important;font-weight:800}
+/* 📱 휴대폰: 배포 사이트 로고가 없어졌으니 오른쪽 버튼을 아래로 */
+@media(max-width:520px){#actions{bottom:14px}#hint{max-width:calc(100vw - 150px)}}

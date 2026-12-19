@@ -1407,7 +1407,7 @@ function buildShop(){if(shopBuilt)return;shopBuilt=true;const M=shopRoom,ld=new 
  shopRoom.traverse(o=>{if(o.isMesh)o.userData.noShadow=true})}
 function enterShop(){if(voyage)return;fadeThen(()=>{buildShop();setMode('shop')},'보리와냥이 샵')}
 function exitShop(){fadeThen(()=>setMode('park',[-15.4,15.4,-Math.PI/4]),'마을')}
-function visitProd(i){if(i===-3)return walkTo(6.8,-1.2,()=>openSnack(),'간식 코너');if(i===-2)return walkTo(BX,BZ+3,()=>openCut(),'보리네컷 사진관');if(i<0)return walkTo(6.6,2.6,()=>openStore(),'계산대');const p=PRODUCTS[i];walkTo(p.front[0],p.front[1],()=>openProd(i),p.name)}
+function visitProd(i){if(i===-3)return walkTo(6.8,-1.2,()=>openSnack(),'간식 코너');if(i===-2){const [wx,wz]=boothW(0,2);return walkTo(wx,wz,()=>openCut(),'보리네컷 사진관')};if(i<0)return walkTo(6.6,2.6,()=>openStore(),'계산대');const p=PRODUCTS[i];walkTo(p.front[0],p.front[1],()=>openProd(i),p.name)}
 function openProd(i){const p=PRODUCTS[i];q('prodImg').src='assets/'+p.img+'.png';q('prodName').textContent=p.name;q('prodPrice').textContent=p.price;q('prodGo').onclick=()=>window.open(p.link||STORE_URL,'_blank','noopener');q('prodDlg').showModal()}
 q('prodClose').onclick=()=>q('prodDlg').close()
 // ═════════ 🍪 간식 코너 (샵 오른쪽 벽) · 1개에 1크레딧 ═════════
@@ -1435,36 +1435,37 @@ function renderSnack(){q('snackSub').textContent='하나에 💎 1 크레딧 · 
    b.onclick=()=>{if(credits()<1){q('snackMsg').textContent='💎 크레딧이 부족해요. 댓글, 보리네컷, 소망 카드로 모을 수 있어요.';return}addCredits(-1);inv[id]=(inv[id]||0)+1;saveInv();q('snackMsg').textContent=e+' '+n+'을(를) 가방에 넣었어요! (💎 -1)';renderSnack()};gr.append(b)}
   L.append(gr)}}
 // ═════════ 📸 보리네컷: 무료 4컷 사진관 (캐릭터 4포즈 또는 내 카메라) ═════════
-const BX=-7.4,BZ=5.6
+const BX=-7.9,BZ=4.6,BOOTH_ROT=1.1   // 보리네컷 입구가 가운데 통로(가게 입구 쪽에서 보이게)를 향함
+const boothW=(lx,lz)=>{const c=Math.cos(BOOTH_ROT),sn=Math.sin(BOOTH_ROT);return [BX+lx*c+lz*sn,BZ+1-lx*sn+lz*c]}
 let photoCam=null,grabCb=null,cutFrames=[],cutColor='pink',cutLayout='strip',camStream=null
 const CUT_COLORS={pink:['#ffd6e0','#ff9fb8','#7a3b4f'],cream:['#fff3dc','#f2cf94','#6b4a2a'],sky:['#dcefff','#9ccaf2','#2f4f78'],mint:['#dff6ea','#9fdcbc','#2f6650'],night:['#2b2d52','#4c4f8a','#fff4d6'],white:['#ffffff','#f1ece6','#4a3428'],lemon:['#fffbd6','#ffe680','#6b5410'],lavender:['#f1e9ff','#cdb8f5','#4b3478'],peach:['#ffe9dc','#ffbe9c','#7a4128'],black:['#2a2a2a','#111111','#ffffff']}
-function boothDeco(M){const cv=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function boothDeco(M0){const M=group(M0,0,0,(-1)+1);M.rotation.y=BOOTH_ROT;const cv=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
  // 안쪽 배경 (발바닥·하트 무늬)
- const back=put(M,new T.Mesh(new T.PlaneGeometry(3.2,3.4),new T.MeshBasicMaterial({map:cv(512,544,x=>{const g=x.createLinearGradient(0,0,0,544);g.addColorStop(0,'#ffe1ea');g.addColorStop(1,'#fff6e6');x.fillStyle=g;x.fillRect(0,0,512,544);x.font='40px sans-serif';x.textAlign='center';for(let i=0;i<26;i++)x.fillText(['🐾','💗','⭐','🌷'][i%4],(i*97)%512,40+(i*61)%520)}),toneMapped:false})),BX,1.7,BZ);back.userData.prod=-2;shopPicks.push(back)
+ const back=put(M,new T.Mesh(new T.PlaneGeometry(3.2,3.4),new T.MeshBasicMaterial({map:cv(512,544,x=>{const g=x.createLinearGradient(0,0,0,544);g.addColorStop(0,'#ffe1ea');g.addColorStop(1,'#fff6e6');x.fillStyle=g;x.fillRect(0,0,512,544);x.font='40px sans-serif';x.textAlign='center';for(let i=0;i<26;i++)x.fillText(['🐾','💗','⭐','🌷'][i%4],(i*97)%512,40+(i*61)%520)}),toneMapped:false})),0,1.7,(-1));back.userData.prod=-2;shopPicks.push(back)
  // 바깥 상자: 분홍 몸체 + 금테 + 둥근 지붕
  const pink=0xf7a8bd,cream=0xfff6ea,gold=0xe8c46a
- box(M,pink,BX,1.9,BZ-.18,3.9,3.8,.3)                                   // 뒷판
- for(const sx of [-1,1]){box(M,pink,BX+sx*1.82,1.9,BZ+1,.26,3.8,2.4);box(M,gold,BX+sx*1.82,3.86,BZ+1,.34,.1,2.5);box(M,gold,BX+sx*1.82,.06,BZ+1,.34,.12,2.5)
-  for(let k=0;k<5;k++)box(M,k%2?cream:0xffd0dc,BX+sx*1.6,2.1,BZ+1.95-k*.12+.3,.06,3.2,.14)   // 줄무늬 커튼
-  shopBlocks.push([BX+sx*1.82,BZ+.4,.5],[BX+sx*1.82,BZ+1.7,.5])}
- box(M,pink,BX,3.95,BZ+1,3.9,.3,2.5);shape(M,new T.CylinderGeometry(1.95,1.95,2.5,40,1,false,Math.PI/2,Math.PI),pink,BX,4.1,BZ+1,1,1,.35).rotation.x=Math.PI/2
+ box(M,pink,0,1.9,(-1)-.18,3.9,3.8,.3)                                   // 뒷판
+ for(const sx of [-1,1]){box(M,pink,0+sx*1.82,1.9,(-1)+1,.26,3.8,2.4);box(M,gold,0+sx*1.82,3.86,(-1)+1,.34,.1,2.5);box(M,gold,0+sx*1.82,.06,(-1)+1,.34,.12,2.5)
+  for(let k=0;k<5;k++)box(M,k%2?cream:0xffd0dc,0+sx*1.6,2.1,(-1)+1.95-k*.12+.3,.06,3.2,.14)   // 줄무늬 커튼
+  shopBlocks.push([...boothW(sx*1.82,-.6),.5],[...boothW(sx*1.82,.7),.5])}
+ box(M,pink,0,3.95,(-1)+1,3.9,.3,2.5);shape(M,new T.CylinderGeometry(1.95,1.95,2.5,40,1,false,Math.PI/2,Math.PI),pink,0,4.1,(-1)+1,1,1,.35).rotation.x=Math.PI/2
  // 반짝이는 전구 테두리
- for(let k=0;k<=12;k++){const a=Math.PI*k/12;ball(M,0xffda89,BX+Math.cos(a)*1.95,4.1+Math.sin(a)*.68,BZ+2.27,.07)}
- for(let k=0;k<8;k++)for(const sx of [-1,1])ball(M,0xffda89,BX+sx*1.97,.4+k*.48,BZ+2.27,.06)
+ for(let k=0;k<=12;k++){const a=Math.PI*k/12;ball(M,0xffda89,0+Math.cos(a)*1.95,4.1+Math.sin(a)*.68,(-1)+2.27,.07)}
+ for(let k=0;k<8;k++)for(const sx of [-1,1])ball(M,0xffda89,0+sx*1.97,.4+k*.48,(-1)+2.27,.06)
  // 지붕 위 큰 카메라
- const cam=group(M,BX,4.75,BZ+1.2)
+ const cam=group(M,0,4.75,(-1)+1.2)
  box(cam,0x3b3a4a,0,.45,0,1.7,.9,.7);box(cam,0xf3e6d0,0,.45,.02,1.74,.42,.72);box(cam,0x3b3a4a,-.55,1,0,.45,.22,.5)
  shape(cam,new T.CylinderGeometry(.36,.4,.32,32),0x2a2a33,0,.45,.48,1,1,1).rotation.x=Math.PI/2
  shape(cam,new T.CylinderGeometry(.24,.24,.06,32),0x7fb3e8,0,.45,.65,1,1,1).rotation.x=Math.PI/2
  ball(cam,0xffffff,.1,.55,.68,.06);box(cam,0xffffff,.55,.75,.36,.34,.18,.04);ball(cam,0xe2685a,.6,.98,0,.09,.06,.09)
  ball(cam,0xffb7c8,-.9,.95,.2,.14);ball(cam,0xffb7c8,-1.05,1.05,.2,.11);ball(cam,0xfff0a0,.95,.25,.3,.1)
  // 간판
- const sign=put(M,new T.Mesh(new T.PlaneGeometry(2.6,.62),new T.MeshBasicMaterial({map:cv(640,152,x=>{x.fillStyle='#3b2a3a';x.beginPath();x.roundRect(4,4,632,144,40);x.fill();x.strokeStyle='#ffd98a';x.lineWidth=6;x.stroke();x.fillStyle='#ffe9f1';x.font='800 64px "Pretendard","Malgun Gothic",sans-serif';x.textAlign='center';x.shadowColor='#ff8fb1';x.shadowBlur=18;x.fillText('📸 보리네컷',320,98)}),transparent:true,toneMapped:false})),BX,3.55,BZ+2.3);sign.userData.prod=-2;shopPicks.push(sign)
+ const sign=put(M,new T.Mesh(new T.PlaneGeometry(2.6,.62),new T.MeshBasicMaterial({map:cv(640,152,x=>{x.fillStyle='#3b2a3a';x.beginPath();x.roundRect(4,4,632,144,40);x.fill();x.strokeStyle='#ffd98a';x.lineWidth=6;x.stroke();x.fillStyle='#ffe9f1';x.font='800 64px "Pretendard","Malgun Gothic",sans-serif';x.textAlign='center';x.shadowColor='#ff8fb1';x.shadowBlur=18;x.fillText('📸 보리네컷',320,98)}),transparent:true,toneMapped:false})),0,3.55,(-1)+2.3);sign.userData.prod=-2;shopPicks.push(sign)
  // 뒤쪽(방 안쪽에서 보이는 면) 포스터
  const poster=put(M,new T.Mesh(new T.PlaneGeometry(3.2,3),new T.MeshBasicMaterial({map:cv(512,480,x=>{const g=x.createLinearGradient(0,0,0,480);g.addColorStop(0,'#ffd6e0');g.addColorStop(1,'#fff1c9');x.fillStyle=g;x.fillRect(0,0,512,480);x.fillStyle='#7a3b4f';x.textAlign='center';x.font='120px sans-serif';x.fillText('📷',256,180)
-  x.font='800 54px "Pretendard","Malgun Gothic",sans-serif';x.fillText('보리네컷',256,270);x.font='700 30px "Pretendard","Malgun Gothic",sans-serif';x.fillText('BORI&NYANG PHOTO',256,320);x.font='26px "Pretendard","Malgun Gothic",sans-serif';x.fillText('무료 4컷 · 날짜 · 메모 · 저장',256,370);x.font='34px sans-serif';x.fillText('🐶 💗 🐱',256,430)}),toneMapped:false})),BX,1.9,BZ-.34);poster.rotation.y=Math.PI;poster.userData.prod=-2;shopPicks.push(poster)
+  x.font='800 54px "Pretendard","Malgun Gothic",sans-serif';x.fillText('보리네컷',256,270);x.font='700 30px "Pretendard","Malgun Gothic",sans-serif';x.fillText('BORI&NYANG PHOTO',256,320);x.font='26px "Pretendard","Malgun Gothic",sans-serif';x.fillText('무료 4컷 · 날짜 · 메모 · 저장',256,370);x.font='34px sans-serif';x.fillText('🐶 💗 🐱',256,430)}),toneMapped:false})),0,1.9,(-1)-.34);poster.rotation.y=Math.PI;poster.userData.prod=-2;shopPicks.push(poster)
  // 앞 발판 + 작은 화분
- box(M,0xffd0dc,BX,.03,BZ+2.8,3,.04,1.2);for(const sx of [-1,1]){pole(M,cream,BX+sx*2.3,.3,BZ+2.5,.26,.6);ball(M,0xffb7c8,BX+sx*2.3,.8,BZ+2.5,.32);ball(M,0x8fbf7a,BX+sx*2.3,.62,BZ+2.5,.36,.2,.36)}}
+ box(M,0xffd0dc,0,.03,(-1)+2.8,3,.04,1.2);for(const sx of [-1,1]){pole(M,cream,0+sx*2.3,.3,(-1)+2.5,.26,.6);ball(M,0xffb7c8,0+sx*2.3,.8,(-1)+2.5,.32);ball(M,0x8fbf7a,0+sx*2.3,.62,(-1)+2.5,.36,.2,.36)}}
 function cropFrame(src,ar){const w=src.width,h=src.height;let cw=w,ch=w/ar;if(ch>h){ch=h;cw=h*ar}const c=document.createElement('canvas');c.width=600;c.height=Math.round(600/ar);c.getContext('2d').drawImage(src,(w-cw)/2,(h-ch)/2,cw,ch,0,0,c.width,c.height);return c}
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 const shotFlash=document.createElement('div');shotFlash.id='shotFlash';shotFlash.hidden=true;document.body.append(shotFlash)
@@ -1476,8 +1477,8 @@ const snapFx=document.createElement('div');snapFx.id='snapFx';document.body.appe
 const viewF=document.createElement('div');viewF.id='viewF';viewF.hidden=true;viewF.innerHTML='<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><b class="rec">● REC</b><b class="cnt"></b>';document.body.append(viewF)
 async function flash(n){if(n==='📸'){shutter();snapFx.classList.remove('go');void snapFx.offsetWidth;snapFx.classList.add('go')}const f=q('cut4').open?q('cutFlash'):shotFlash;f.textContent=n;f.hidden=false;await wait(650);f.hidden=true}
 async function shootCharacter(){if(!inShop)return;q('cut4').close();leaveQueue();standUp();target=null;goal=null;held.clear()
- pos.set(BX,0,BZ+1.2);dog.position.set(BX+1,0,BZ+1.35);const hid=[myStatus,carry].filter(Boolean),was=hid.map(o=>o.visible)
- photoCam={pos:new T.Vector3(BX+.3,1.45,BZ+4.6),look:new T.Vector3(BX+.3,.9,BZ+1.2)};cutFrames=[]
+ {const [hx,hz]=boothW(0,.2),[dx,dz]=boothW(1,.35);pos.set(hx,0,hz);dog.position.set(dx,0,dz)}const hid=[myStatus,carry].filter(Boolean),was=hid.map(o=>o.visible)
+ {const [cx,cz]=boothW(.3,3.6),[lx,lz]=boothW(.3,.2);photoCam={pos:new T.Vector3(cx,1.45,cz),look:new T.Vector3(lx,.9,lz)}};cutFrames=[]
  viewF.hidden=false;let shotN=0
  for(const pose of ['cross','hug','lean','lounge']){viewF.querySelector('.cnt').textContent=(++shotN)+' / 4';avatar.sit(pose);await wait(800);for(const n of ['3','2','1'])await flash(n)
   hid.forEach(o=>o.visible=false);const shot=await new Promise(res=>grabCb=()=>res(cropFrame(R.domElement,4/3)));hid.forEach((o,i)=>o.visible=was[i]);cutFrames.push(shot);await flash('📸')}
@@ -1500,7 +1501,10 @@ function openCut(){for(const b of q('cutLayouts').children)b.className=b.dataset
  q('cutMsg').textContent=cutFrames.length?'예쁘게 찍혔어요! 메모를 적고 저장해 보세요.':'캐릭터로 찍거나, 내 카메라로 직접 찍어 보세요. 4번 연속으로 찍혀요.';drawCut();if(!q('cut4').open)q('cut4').showModal()}
 const cutName=()=>{const d=new Date();return '보리네컷-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.png'}
 for(const b of q('cutLayouts').children)b.onclick=()=>{cutLayout=b.dataset.l;openCut()}
-q('cutChar').onclick=shootCharacter;q('cutCam').onclick=shootCamera;q('cutMemo').oninput=drawCut
+q('cutChar').onclick=shootCharacter;q('cutCam').onclick=askSelfie;
+// 📷 내 카메라: 바로 켜지 않고 먼저 물어봐요 (창 안 확인 버튼 · 앱 안 브라우저에서도 동작)
+function askSelfie(){const W=q('cut4');let box=W.querySelector('.selfieAsk');if(box)box.remove();box=el('div',{className:'selfieAsk'},el('div',{className:'selfieCard'},el('b',{textContent:'🤳 셀카 카메라가 열려요'}),el('p',{textContent:'셀카 카메라로 촬영하시겠어요? 3, 2, 1 신호에 맞춰 4번 연속으로 찍어요.'}),el('div',{className:'selfieBtns'},el('button',{type:'button',className:'quiet',textContent:'취소'}),el('button',{type:'button',className:'go',textContent:'📷 촬영하기'}))))
+ const [no,yes]=box.querySelectorAll('button');no.onclick=()=>box.remove();yes.onclick=()=>{box.remove();shootCamera()};W.append(box)}q('cutMemo').oninput=drawCut
 q('cutClose').onclick=()=>{if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}q('cut4').close()}
 q('cutSave').onclick=()=>q('cutCanvas').toBlob(b=>{if(!b)return;if(onceToday('boriCrPhoto'))addCredits(10,'보리네컷 저장');const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=cutName();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)})
 q('cutShare').onclick=()=>q('cutCanvas').toBlob(async b=>{if(!b)return;const f=new File([b],cutName(),{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'보리네컷'})}catch{}}else{q('cutMsg').textContent='이 브라우저는 바로 공유가 안 돼요. 저장한 뒤 인스타그램에 올려 주세요 ♡'}})
