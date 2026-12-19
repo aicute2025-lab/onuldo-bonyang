@@ -2205,7 +2205,7 @@ async function netPullPicnic(){if(!NET.ready||NET.noPicnic)return;const {data,er
 async function netPicAdd(o){if(!NET.ready||NET.noPicnic)return;const r=await NET.sb.from('picnic_items').insert({emoji:o.e}).select('id').single();if(r.data){o.id=r.data.id;netBump('picnic')}}
 
 // ═════════ 📝 BYE 2026 · HELLO 2027 메모 보드 (마을 입구 오른쪽) + 🎆 폭죽 ═════════
-const MEMO={x:26.5,z:2,w:9.6}/* 동: 추억미술관과 소망나무를 사이에 두고 마주 봄 */,MEMO_MAX=15,MEMO_LEN=24
+const MEMO={x:20.5,z:20.5,w:9.6}/* 남동: 보리&냥이 샵(남서)과 소망나무를 사이에 두고 대칭 */,MEMO_MAX=15,MEMO_LEN=24
 let memos=[];try{memos=JSON.parse(localStorage.getItem('memoBoard')||'[]')}catch{}
 const memoG=group(park,MEMO.x,0,MEMO.z);memoG.rotation.y=Math.atan2(-MEMO.x,-MEMO.z)
 const memoCv=document.createElement('canvas');memoCv.width=1400;memoCv.height=788;const memoTex=new T.CanvasTexture(memoCv);memoTex.colorSpace=T.SRGBColorSpace;memoTex.anisotropy=8
