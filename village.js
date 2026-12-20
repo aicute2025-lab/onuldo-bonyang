@@ -2403,6 +2403,37 @@ AD.forEach((a,i)=>{const [x0,y0,x1,y1]=a.px,pw=adW*(x1-x0)/1400,ph=adH*(y1-y0)/7
 if(adVids.length)addEventListener('pointerdown',()=>adVids.forEach(v=>v.play().catch(()=>{})),{once:true})
 adG.traverse(o=>{if(o.isMesh)o.userData.site='ad'});sites.push(adG);blocks.push([11.4,-12.5,2.4])
 function openAd(i){const a=AD[i>=0?i:0];if(!a||!a.link)return toast('📺 곧 보리와냥이 새 소식이 이곳에 올라와요!',2800);window.open(a.link,'_blank','noopener');if(dayCount('boriCrAd',1))setTimeout(()=>addCredits(2,'보리와냥이 광고 보러 가기 (하루 1번)'),600)}
+// ═════════ 🛡 관리자 정리: 주인 기기(#owner)에서 관리자 암호로 등록하면, 남이 올린 글·사진도 지울 수 있어요 ═════════
+const ADM=[['artworks','🖼 작품','id,name,owner_nick,image_path,status,created_at','art',r=>[(r.owner_nick||'이웃')+' · '+r.name+(r.status&&r.status!=='approved'?' ('+r.status+')':''),r.image_path]],
+ ['art_comments','💬 댓글','id,nick,body,created_at','art',r=>[(r.nick||'이웃')+': '+r.body]],
+ ['niches','🕯️ 추모함','seat,name,note,image_path,created_at','niches',r=>[r.seat+'번 · '+r.name+(r.note?' — '+r.note:''),r.image_path],'seat'],
+ ['stars','✦ 별','id,name,note,created_at','stars',r=>[r.name+(r.note?' — '+r.note:'')]],
+ ['wishes','🌳 소망 카드','id,alias,hope,created_at','wishes',r=>[r.alias+': '+r.hope]],
+ ['memos','📝 메모','id,nick,body,created_at','memo',r=>[(r.nick||'이웃')+': '+r.body]],
+ ['balloons','🎈 풍선','id,msg,created_at','balloons',r=>[r.msg]]]
+const ADM_PULL={art:()=>netPullArt(false),niches:()=>netPullNiches(false),stars:()=>netPullStars(false),wishes:()=>netPullWishes(false),memo:()=>netPullMemos(),balloons:()=>netPullBalloons()}
+document.body.append(el('dialog',{id:'admDlg',className:'menuDlg'},el('h3',{},'🛡 관리자 정리'),el('p',{className:'sub',textContent:'문제가 있는 글·사진을 내려요. 지운 것은 되돌릴 수 없어요.'}),el('div',{id:'admTabs'}),el('div',{id:'admBody'}),el('button',{type:'button',id:'admClose',textContent:'닫기'})))
+q('admClose').onclick=()=>q('admDlg').close()
+let admTab=0
+function openAdmin(){renderAdmin();if(!q('admDlg').open)q('admDlg').showModal()}
+async function renderAdmin(){const T0=q('admTabs'),B=q('admBody');T0.replaceChildren();B.replaceChildren()
+ if(!NET.ready){B.append(el('p',{className:'sub',textContent:'마을 서버에 연결되면 쓸 수 있어요. 잠시 후 다시 열어 주세요.'}));return}
+ if(!NET.isAdmin){const pw=el('input',{type:'password',placeholder:'🔑 관리자 암호',autocomplete:'off'}),go=el('button',{type:'button',className:'go',textContent:'이 기기를 관리자로 등록'}),m=el('p',{className:'sub'})
+  go.onclick=async()=>{const p=pw.value.trim();if(!p)return;go.disabled=true;m.textContent='확인하는 중…';const r=await NET.sb.rpc('become_admin',{p});go.disabled=false;pw.value='';if(r.data===true){NET.isAdmin=true;toast('🔑 이 기기가 관리자로 등록됐어요.');renderAdmin()}else m.textContent=r.error?'확인하지 못했어요. 잠시 후 다시 해 주세요.':'암호가 맞지 않아요.'}
+  B.append(el('p',{className:'sub',textContent:'Supabase에 정해 둔 관리자 암호를 넣어 주세요. 한 번 등록하면 이 기기는 계속 관리자예요.'}),pw,go,m);return}
+ ADM.forEach(([,lab],i)=>{const b=el('button',{type:'button',className:i===admTab?'on':'',textContent:lab});b.onclick=()=>{admTab=i;renderAdmin()};T0.append(b)})
+ const [table,lab,cols,what,fmt,key='id']=ADM[admTab];B.append(el('p',{className:'sub',textContent:lab+' 불러오는 중…'}))
+ const {data,error}=await NET.sb.from(table).select(cols).order('created_at',{ascending:false}).limit(60);B.replaceChildren()
+ if(error){B.append(el('p',{className:'sub',textContent:'불러오지 못했어요: '+(error.message||'')}));return}
+ if(!data.length){B.append(el('p',{className:'sub',textContent:'올라온 것이 없어요.'}));return}
+ for(const r of data){const [txt,img]=fmt(r),row=el('div',{className:'admRow'}),del=el('button',{type:'button',className:'admDel',textContent:'🗑 지우기'})
+  if(img)row.append(el('img',{src:img,alt:'',loading:'lazy'}));row.append(el('span',{textContent:txt}),el('small',{textContent:new Date(r.created_at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}),del)
+  let armed=0;del.onclick=async()=>{if(!armed){armed=1;del.textContent='정말 지울까요?';del.classList.add('arm');setTimeout(()=>{armed=0;del.textContent='🗑 지우기';del.classList.remove('arm')},3500);return}
+   del.disabled=true;const {error:e}=await NET.sb.from(table).delete().eq(key,r[key]);if(e){del.disabled=false;del.textContent='권한이 없어요';return}
+   if(img&&/\/photos\//.test(img))try{await NET.sb.storage.from('photos').remove([decodeURIComponent(img.split('/photos/')[1].split('?')[0])])}catch{}
+   row.remove();netBump(what);try{ADM_PULL[what]&&ADM_PULL[what]()}catch{};toast('🗑 지웠어요.',1800)}
+  B.append(row)}}
+try{if(document.documentElement.classList.contains('owner')){const L=document.querySelector('#setDlg .menuList'),b=el('button',{type:'button',textContent:'🛡 관리자 정리'});b.onclick=()=>{q('setDlg').close();openAdmin()};L&&L.append(b)}}catch{}
 function netCount(n){let b=document.getElementById('onlineBadge');if(!b){b=el('span',{id:'onlineBadge'});const h=document.querySelector('header'),c=h.querySelector('.crBadge');c?c.before(b):h.append(b)}b.textContent='👥 '+n}
 setTimeout(netInit,600)
 setTimeout(()=>{const c=document.getElementById('bootCover');if(c){c.classList.add('out');setTimeout(()=>c.remove(),700)}},350)

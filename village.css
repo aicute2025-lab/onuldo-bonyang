@@ -363,3 +363,6 @@ dialog h2,dialog h3,dialog .sub,#guide .gT,#story .stBody p,#hint{word-break:kee
 .sndBadge{min-width:38px;padding:8px 10px!important;font-size:15px!important;background:#fff8ec!important}
 .sndBadge.off{background:#ffe1e1!important}
 @media (max-width:520px){.sndBadge{position:fixed;top:62px;right:10px;z-index:5;min-width:0;padding:8px 10px!important;font-size:15px!important;border-radius:999px;box-shadow:0 2px 8px #0002}}
+
+#admTabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}#admTabs button{padding:6px 10px;font-size:13px}#admTabs button.on{background:#3b3a78;color:#fff}
+#admBody{max-height:52vh;overflow:auto;display:grid;gap:6px}.admRow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:8px;border-radius:12px;background:#fff8ee;text-align:left}.admRow img{width:44px;height:44px;object-fit:cover;border-radius:8px;grid-row:span 2}.admRow span{font-size:13px;word-break:break-all}.admRow small{grid-column:2;color:#9a8270;font-size:11px}.admRow .admDel{grid-column:3;grid-row:1/span 2;padding:6px 10px;font-size:12px}.admDel.arm{background:#e0465d!important;color:#fff!important}
