@@ -8,6 +8,8 @@ main.insertAdjacentHTML('beforeend',`<nav id="route"><button hidden>✦ 소망�
 <dialog id="say"><form method="dialog"><h3>오늘의 상황</h3><p class="sub">머리 위에 띄워 두면, 오늘 나를 만난 사람들이 내 하루를 알 수 있어요.</p><input id="words" maxlength="24" placeholder="예: 강아지를 보내주러 가는 길"><div class="statusEx"></div><button type="button" id="statusOff" class="quiet">내리기</button> <button>머리 위에 띄우기</button></form></dialog>
 <dialog id="art"><h3 id="artTitle">추억미술관</h3><p id="artSub" class="sub"></p><img id="picture" hidden><div id="artView"><p id="artMeta"></p><div id="artReacts"></div><ul id="artComments"></ul><form id="artCmtForm"><input id="artCmt" maxlength="60" placeholder="작품에 한마디 (작품당 1번만 남길 수 있어요)"><button>남기기</button></form><p id="artCmtDone" class="sub" hidden>💬 이 작품에는 이미 댓글을 남겼어요.</p><div class="artTools"><button type="button" id="artReport" class="quiet">🚩 신고</button><button type="button" id="artApprove" hidden>✅ 승인</button><button type="button" id="artRemove" hidden>내리기</button></div></div><div id="artNew"><input id="upload" aria-label="전시 사진" type="file" accept="image/*"><input id="caption" placeholder="작품 이름" maxlength="24"><p id="artCost" class="sub"></p><label class="agree"><input type="checkbox" id="artAgree"> 올린 사진은 추억미술관 전시에만 쓰여요. 언제든 직접 내릴 수 있어요. (얼굴이 나온 다른 사람 사진은 올리지 말아 주세요)</label><button id="exhibit">💎 크레딧 쓰고 걸기</button></div><p id="msg"></p><button id="dismiss">닫기</button> <button type="button" id="artAdmin" class="quiet">🔑</button></dialog><dialog id="crDlg"><h3>💎 크레딧</h3><p id="crNow" class="sub"></p><ul id="crList"></ul><button type="button" id="crClose">닫기</button> <button type="button" id="crDonate">💝 후원하기</button></dialog><dialog id="donate"><h3>💝 후원은 곧 열려요</h3><p class="sub donSoon">후원은 앞으로 마을 확장을 위해 열릴 예정이에요.<br>오늘도 보냥은 개발자의 사비로 만들어지는 마을이에요.<br>대신 <b>보리와냥이 샵</b>을 많이 이용해 주세요! 🐾</p><button type="button" id="donShop">🛍 보리와냥이 샵 가기</button><div class="donOld" hidden><div id="donAmts"><button type="button" data-v="500">500원</button><button type="button" data-v="1000">1,000원</button><button type="button" data-v="3000">3,000원</button><button type="button" data-v="5000">5,000원</button><button type="button" data-v="10000">10,000원</button><button type="button" data-v="custom">직접 입력</button></div><input id="donCustom" type="number" min="100" step="100" placeholder="후원할 금액 (원)" hidden><p id="donMsg" class="sub"></p></div><button type="button" id="donClose">닫기</button> <button type="button" id="donGo">💝 후원하기</button></dialog>`)
 const q=id=>document.getElementById(id)
+// 🚀 정식 오픈: 테스트 때 이 브라우저에 남은 추모함·별·액자·헌화·풍선·메모 기록을 한 번만 비워요 (캐릭터·별명·크레딧·가방은 그대로)
+try{if(localStorage.getItem('boriLaunch')!=='2026-12-20'){for(const k of ['onuldoSeats','onuldoStars','onuldoHalls','altarOffers','altarCandle','altarFlowerDay','boriBalloons','boriBalloonDay','memoBoard','picnicItems','wish2027','myWishSlot','onuldoLetters'])localStorage.removeItem(k);localStorage.setItem('boriLaunch','2026-12-20')}}catch{}
 function fit(){R.setPixelRatio(Math.min(devicePixelRatio,1.6));R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
 fit();addEventListener('resize',fit)
 S.background=new T.Color(0xffe2bf);S.fog=new T.FogExp2(0xffe8d0,.017)
@@ -1093,7 +1095,7 @@ canvas.onclick=e=>{if(dragged){dragged=false;return}if(voyage)return
 // ═════════ 승선권 · 매표소 (09:00~18:00 판매 · 산 승선권은 언제든 사용) ═════════
 function staffShift(){const f=params.get('time'),h=new Date().getHours(),on=f==='day'?true:f==='night'?false:h>=9&&h<18;staffMain.holder.visible=on}   // 선착장 직원: 09:00~18:00만 근무
 staffShift();setInterval(staffShift,6e4)
-const TEST_OPEN=true   // 테스트 기간: 언제든 발권 (정식 오픈 때 false → 09:00~18:00만 판매)
+const TEST_OPEN=false   // 정식 오픈: 오늘도행 승선권은 09:00~18:00만 판매 (마을로 돌아오는 표는 언제든)
 const saleOpen=()=>{if(TEST_OPEN)return true;const f=params.get('time');if(f==='day')return true;if(f==='night')return false;const h=new Date().getHours();return h>=9&&h<18}
 const TKEY={isle:'onuldoTicket',park:'onuldoReturn'}
 const VALID=3*864e5,rawTk=d=>{try{return JSON.parse(localStorage.getItem(TKEY[d])||'null')}catch{return null}}
@@ -1126,7 +1128,8 @@ function drawPass(dir,tk,open,cv=q('passCanvas')){if(dir==='park'&&retImg.comple
  c.textAlign='center';c.fillStyle=ink;c.font='54px sans-serif';c.fillText('⛴',622,150);c.font='bold 18px sans-serif';c.fillText(tk?'No. '+String(tk.no||1).padStart(5,'0'):'발권 전',622,190)
  c.fillStyle='#8a7462';c.font='16px sans-serif';c.fillText(toI?'오늘도, 만나러 갑니다.':'오늘도, 또 만나러 올게요.',622,262)
  if(!tk){c.save();c.translate(360,190);c.rotate(-.12);c.strokeStyle=open?'#6aa07a':'#c45a5a';c.fillStyle=open?'#6aa07a':'#c45a5a';c.lineWidth=5;c.strokeRect(-150,-40,300,80);c.font='bold 30px sans-serif';c.fillText(open?'발권 가능':'매표 마감',0,-2);c.font='bold 18px sans-serif';c.fillText('판매 09:00 ~ 18:00',0,28);c.restore()}}
-function openBooth(){const dir=tkDir(),tk=getTk(dir),open=saleOpen()
+const canSell=dir=>dir!=='isle'||saleOpen()   // 오늘도에서 마을로 돌아오는 표는 밤에도 판매 (섬에 갇히지 않게)
+function openBooth(){const dir=tkDir(),tk=getTk(dir),open=canSell(dir)
  q('boothTitle').textContent=dir==='isle'?'🎫 마을로 선착장 매표소':'🎫 오늘도 선착장 매표소'
  q('boothNote').textContent=tk?'승선권을 이미 가지고 있어요. 언제든 선착장에서 배를 탈 수 있어요.'
   :open?(dir==='isle'?'어서 오세요! 오늘은 누구를 만나러 가시나요?':'오늘도 잘 다녀가셨나요? 마을로 돌아가는 승선권이에요.')
@@ -1136,13 +1139,14 @@ function openBooth(){const dir=tkDir(),tk=getTk(dir),open=saleOpen()
  q('boothMsg').textContent='';q('boothBuy').hidden=!!tk||!open;q('boothSave').hidden=q('boothGo').hidden=!tk
  q('passName').hidden=!!tk||!open;if(!q('passName').value)try{q('passName').value=localStorage.getItem('onuldoNick')||''}catch{}
  drawPass(dir,tk,open);q('booth').showModal()}
-q('passName').oninput=()=>drawPass(tkDir(),null,saleOpen())
+q('passName').oninput=()=>drawPass(tkDir(),null,canSell(tkDir()))
 const TK_COST=2
-q('boothBuy').onclick=()=>{const dir=tkDir();if(!saleOpen()||getTk(dir))return
- if(credits()<TK_COST){q('boothMsg').textContent='💎 크레딧이 부족해요. 승선권은 💎 '+TK_COST+' 크레딧이에요. (지금 '+credits()+')';return}
+q('boothBuy').onclick=()=>{const dir=tkDir();if(!canSell(dir)||getTk(dir))return
+ const freeBack=dir!=='isle'&&credits()<TK_COST   // 크레딧이 모자라도 집(마을)으로 가는 표는 무료로
+ if(credits()<TK_COST&&!freeBack){q('boothMsg').textContent='💎 크레딧이 부족해요. 승선권은 💎 '+TK_COST+' 크레딧이에요. (지금 '+credits()+')';return}
  const name=q('passName').value.trim();if(!name){q('boothMsg').textContent='탑승객 이름(별명)을 적어 주세요.';q('passName').focus();return}
  let no=1;try{no=(+localStorage.getItem('onuldoPassNo')||0)+1;localStorage.setItem('onuldoPassNo',no);localStorage.setItem('onuldoNick',name);localStorage.setItem(TKEY[dir],JSON.stringify({at:Date.now(),no,name,seat:'B-'+String(no*7%40+1).padStart(2,'0')}))}catch{}
- addCredits(-TK_COST);openBooth();q('boothMsg').textContent='🎫 발권 완료! (💎 -'+TK_COST+') 이제 선착장으로 가서 배에 오르세요.'}
+ if(!freeBack)addCredits(-TK_COST);openBooth();q('boothMsg').textContent=freeBack?'🎫 마을로 가는 승선권을 무료로 드렸어요. 선착장으로 가서 배에 오르세요.':'🎫 발권 완료! (💎 -'+TK_COST+') 이제 선착장으로 가서 배에 오르세요.'}
 const savePass=cv=>cv.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='오늘도-승선권.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)})
 q('boothSave').onclick=()=>savePass(q('passCanvas'))
 q('boothGo').onclick=()=>{q('booth').close();onIsle?isleVisit(0):visit(2)}
@@ -1180,7 +1184,7 @@ function makeQueue(parent,slots,aside,exit,entry,count){const Q={parent,slots,as
  const spare=npc(parent,npcFiles[count%npcFiles.length]);Q.waiting.push({n:spare,at:3});return Q}
 const mainQ=makeQueue(park,Array.from({length:6},(_,i)=>[6.4,-21.1+i*1.15]),[3.6,-20.4],[[2.8,-20.6],[0,-25.8]],[[13,-10],[8.5,-14]],3)
 const isleQ=makeQueue(isle,Array.from({length:6},(_,i)=>[3.5,20.6-i*1.15]),[1.4,18.2],[[1.2,21.4],[0,28.6]],[[7,6],[4.2,12]],2)
-function joinQueue(Q){if(voyage)return;if(TEST_OPEN){leaveQueue();standUp();return walkTo(Q.aside[0],Q.aside[1],()=>openBooth(),'매표소')}   // 테스트 기간: 줄 서지 않고 바로 발권 (TEST_OPEN=false 면 줄 서기)
+function joinQueue(Q){if(voyage)return;if(TEST_OPEN||(Q===mainQ&&!saleOpen())){leaveQueue();standUp();return walkTo(Q.aside[0],Q.aside[1],()=>openBooth(),'매표소')}   // 테스트 기간: 줄 서지 않고 바로 발권 (TEST_OPEN=false 면 줄 서기)
  if(queued===Q)return toast('이미 줄을 서 있어요. 조금만 기다려 주세요.');leaveQueue();standUp()
  const i=Math.min(Q.members.length,Q.slots.length-1),[x,z]=Q.slots[i];walkTo(x,z,()=>{if(queued)return;Q.members.push('H');queued=Q;Q.heroSlot=-1},'매표소 줄')}
 function leaveQueue(){if(!queued)return;const Q=queued;queued=null;const i=Q.members.indexOf('H');if(i>=0)Q.members.splice(i,1);Q.opened=false}
