@@ -1568,7 +1568,7 @@ const calm=(()=>{let ac=null,master,nat,windG,rainG,wet,dry,timer=null,nextBar=0
   nat=ac.createGain();nat.gain.value=0;nat.connect(ac.destination)
   const nb=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),nd=nb.getChannelData(0);let p=0;for(let i=0;i<nd.length;i++){p=p*.985+(Math.random()*2-1)*.015;nd[i]=p*3}
   windG=ac.createGain();windG.gain.value=0;windG.connect(ac.destination)
-  const wind=ac.createBufferSource();wind.buffer=nb;wind.loop=true;const wf=ac.createBiquadFilter();wf.type='lowpass';wf.frequency.value=520;const wg=ac.createGain();wg.gain.value=.9
+  const wind=ac.createBufferSource();wind.buffer=nb;wind.loop=true;const wf=ac.createBiquadFilter();wf.type='lowpass';wf.frequency.value=950;const wg=ac.createGain();wg.gain.value=.9
   const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.07;lg.gain.value=.18;lfo.connect(lg);lg.connect(wg.gain);lfo.start()
   wind.connect(wf);wf.connect(wg);wg.connect(windG);wind.start()
   // 빗소리: 잔잔한 흰 소음을 걸러 '사아아' 하게
@@ -1576,7 +1576,7 @@ const calm=(()=>{let ac=null,master,nat,windG,rainG,wet,dry,timer=null,nextBar=0
   const rs=ac.createBufferSource();rs.buffer=rb;rs.loop=true;const rh=ac.createBiquadFilter();rh.type='bandpass';rh.frequency.value=2600;rh.Q.value=.5;const rl=ac.createBiquadFilter();rl.type='lowpass';rl.frequency.value=6500;const rv2=ac.createGain();rv2.gain.value=.22;rs.connect(rh);rh.connect(rl);rl.connect(rv2);rv2.connect(rainG);rs.start()
   // 🎄 캐럴 오르골: 따로 묶은 소리 길(마을에서만)
   xg=ac.createGain();xg.gain.value=0;const xl=ac.createBiquadFilter();xl.type='lowpass';xl.frequency.value=5200;xg.connect(xl);xl.connect(ac.destination)
-  xd=ac.createGain();xd.gain.value=.8;xd.connect(xg);const xr=ac.createConvolver();xr.buffer=buf;xs=ac.createGain();xs.gain.value=.32;xs.connect(xr);const xw=ac.createGain();xw.gain.value=.6;xr.connect(xw);xw.connect(xg)}
+  xd=ac.createGain();xd.gain.value=1.3;xd.connect(xg);const xr=ac.createConvolver();xr.buffer=buf;xs=ac.createGain();xs.gain.value=.32;xs.connect(xr);const xw=ac.createGain();xw.gain.value=.6;xr.connect(xw);xw.connect(xg)}
  function xt(f,t,dur,vol,type='sine',att=.004){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(xd);g.connect(xs);o.start(t);o.stop(t+dur+.05)}
  function mbox(m,t){const f=hz(m+12);xt(f,t,1.9,.12);xt(f*2,t,.7,.035);xt(f*3.02,t,.32,.014);xt(f*5.4,t,.07,.008,'triangle',.001)}
  function chord(c,t,d){xt(hz(c[0]),t,Math.min(d,3.2),.085,'sine',.02);for(const m of c.slice(1))xt(hz(m),t,d*.95,.018,'triangle',.35)}
@@ -1618,15 +1618,16 @@ const calm=(()=>{let ac=null,master,nat,windG,rainG,wet,dry,timer=null,nextBar=0
  for(const ev of ['click','touchend','keydown'])addEventListener(ev,wake,{passive:true});addEventListener('pointerdown',wake,{passive:true});addEventListener('keydown',wake)
  return {set(m,n,w=0,r=0,x=0){lv={m,n,w,r,x};apply()},toggle(){on=!on;try{localStorage.setItem('calmMusic2',on?'on':'off')}catch{}apply();return on},get on(){return on}}})()
 const musicBtn=document.createElement('button');musicBtn.hidden=true;q('talk').before(musicBtn)
-const musicLabel=()=>musicBtn.textContent=calm.on?'🔊 소리 ON':'🔇 소리 OFF'
-musicBtn.onclick=()=>{calm.toggle();musicLabel()};musicLabel()
+const sndBtn=document.createElement('button');sndBtn.className='sndBadge';sndBtn.title='소리 켜기/끄기';{const mq=matchMedia('(max-width:520px)'),place=()=>(mq.matches?document.body:document.querySelector('header')).append(sndBtn);place();mq.addEventListener?.('change',place)}
+const musicLabel=()=>{musicBtn.textContent=calm.on?'🔊 소리 ON':'🔇 소리 OFF';sndBtn.textContent=calm.on?'🔊':'🔇';sndBtn.classList.toggle('off',!calm.on)}
+musicBtn.onclick=sndBtn.onclick=()=>{calm.toggle();musicLabel();toast(calm.on?'🔊 소리를 켰어요':'🔇 소리를 껐어요',1800)};musicLabel()
 // 🧪 테스트 기간 전용: 배를 타지 않고 바로 오가기
 const isOwner=()=>{try{return localStorage.getItem('boriOwner')==='1'||isAdmin()}catch{return false}}
 const warpBtn=document.createElement('button');warpBtn.hidden=!(TEST_OPEN&&isOwner());warpBtn.style.cssText='background:#3b3a78;color:#fff';q('talk').before(warpBtn)
 const warpLabel=m=>warpBtn.textContent=m==='park'?'🧪 오늘도 바로가기':'🧪 마을 바로가기'
 warpBtn.onclick=()=>{if(voyage)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());const toIsle=mode==='park';fadeThen(()=>toIsle?setMode('isle',[0,22.4,0]):setMode('park'),toIsle?'오늘도':'마을')}
 warpLabel(mode)
-function musicFor(m){try{warpLabel(m)}catch{}const out=m==='park'||m==='isle',wx=typeof weatherNow==='string'?weatherNow:'clear';const xm=m==='park'&&xmasOn();calm.set(m==='mem'?.8:0,m==='isle'?.8:0,m==='isle'?.6:m==='park'?(xm?.22:wx==='snow'?.7:.5):0,out&&wx==='rain'?.55:0,xm?.9:0)}
+function musicFor(m){try{warpLabel(m)}catch{}const out=m==='park'||m==='isle',wx=typeof weatherNow==='string'?weatherNow:'clear';const xm=m==='park'&&xmasOn();calm.set(m==='mem'?.8:0,m==='isle'?.8:0,m==='isle'?.6:m==='park'?(xm?.3:wx==='snow'?.7:.5):0,out&&wx==='rain'?.55:0,xm?.9:0)}
 function fadeThen(fn,label){const f=q('fade');f.querySelector('span').textContent=label||(onIsle||inHall?'오늘도':'마을');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),150)},700)}
 // ═════════ 🎈 놀이터 풍선 띄우기 · 하루 100개 한정 · 1시간 동안 하늘에 · 메모 10자 ═════════
 const BAL_COST=3,BAL_LIFE=36e5,BAL_DAY_MAX=100,BAL_COLORS=[['#ff6b8a','분홍'],['#ffd166','노랑'],['#7ec8f2','하늘'],['#9be3b0','민트'],['#c8a6ff','보라'],['#ffa66b','주황'],['#ffffff','하양']]

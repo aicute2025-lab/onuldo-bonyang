@@ -359,3 +359,7 @@ dialog h2,dialog h3,dialog .sub,#guide .gT,#story .stBody p,#hint{word-break:kee
 #cut4 .selfieBtns{display:flex;gap:8px;justify-content:center}#cut4 .selfieBtns .go{background:#ff9fb8!important;color:#fff!important;font-weight:800}
 /* 📱 휴대폰: 배포 사이트 로고가 없어졌으니 오른쪽 버튼을 아래로 */
 @media(max-width:520px){#actions{bottom:14px}#hint{max-width:calc(100vw - 150px)}}
+
+.sndBadge{min-width:38px;padding:8px 10px!important;font-size:15px!important;background:#fff8ec!important}
+.sndBadge.off{background:#ffe1e1!important}
+@media (max-width:520px){.sndBadge{position:fixed;top:62px;right:10px;z-index:5;min-width:0;padding:8px 10px!important;font-size:15px!important;border-radius:999px;box-shadow:0 2px 8px #0002}}
