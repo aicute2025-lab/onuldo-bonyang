@@ -1554,7 +1554,7 @@ function visitNiche(n){const [x,z]=nicheFront(n);walkTo(x,z,()=>openNiche(n),sec
 function openNiche(n){pruneSeats();const S=secOf(n);seatSel=n;doorOpen=false;q('seatGrid').hidden=true;q('seatsTitle').textContent='🕯️ '+S.name+' · '+n+'번 추모함'
  q('seatsSub').textContent=seatData[n]?'소중한 이름이 머무는 추모함이에요.':'아직 비어 있는 추모함이에요. 이곳을 분양받아 이름과 사진을 모실 수 있어요.';renderSeats();q('seats').showModal()}
 // ═════════ 잔잔한 추모 음악 (Web Audio로 직접 연주 · 저작권 걱정 없음) ═════════
-const calm=(()=>{let ac=null,master,nat,windG,rainG,wet,dry,timer=null,nextBar=0,bar=0,nextNote=0,nextChirp=0,lv={m:0,n:0,w:0,r:0}
+const calm=(()=>{let ac=null,master,nat,windG,rainG,wet,dry,timer=null,nextBar=0,bar=0,nextNote=0,nextChirp=0,lv={m:0,n:0,w:0,r:0,x:0},xg,xd,xs,songI=0,songAt=0,evI=0,song=null
  let on=true;try{on=localStorage.getItem('calmMusic2')!=='off'}catch{}
  const CH=[[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,59,62]]   // Cmaj7 · Am7 · Fmaj7 · Gsus
  const MEL=[[72,76,79,83,84],[69,72,76,79,81],[69,72,77,81,84],[67,71,74,79,83]]
@@ -1573,7 +1573,23 @@ const calm=(()=>{let ac=null,master,nat,windG,rainG,wet,dry,timer=null,nextBar=0
   wind.connect(wf);wf.connect(wg);wg.connect(windG);wind.start()
   // 빗소리: 잔잔한 흰 소음을 걸러 '사아아' 하게
   rainG=ac.createGain();rainG.gain.value=0;rainG.connect(ac.destination);const rb=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),rd=rb.getChannelData(0);for(let i=0;i<rd.length;i++)rd[i]=(Math.random()*2-1)*(Math.random()<.002?2.2:.5)
-  const rs=ac.createBufferSource();rs.buffer=rb;rs.loop=true;const rh=ac.createBiquadFilter();rh.type='bandpass';rh.frequency.value=2600;rh.Q.value=.5;const rl=ac.createBiquadFilter();rl.type='lowpass';rl.frequency.value=6500;const rv2=ac.createGain();rv2.gain.value=.22;rs.connect(rh);rh.connect(rl);rl.connect(rv2);rv2.connect(rainG);rs.start()}
+  const rs=ac.createBufferSource();rs.buffer=rb;rs.loop=true;const rh=ac.createBiquadFilter();rh.type='bandpass';rh.frequency.value=2600;rh.Q.value=.5;const rl=ac.createBiquadFilter();rl.type='lowpass';rl.frequency.value=6500;const rv2=ac.createGain();rv2.gain.value=.22;rs.connect(rh);rh.connect(rl);rl.connect(rv2);rv2.connect(rainG);rs.start()
+  // 🎄 캐럴 오르골: 따로 묶은 소리 길(마을에서만)
+  xg=ac.createGain();xg.gain.value=0;const xl=ac.createBiquadFilter();xl.type='lowpass';xl.frequency.value=5200;xg.connect(xl);xl.connect(ac.destination)
+  xd=ac.createGain();xd.gain.value=.8;xd.connect(xg);const xr=ac.createConvolver();xr.buffer=buf;xs=ac.createGain();xs.gain.value=.32;xs.connect(xr);const xw=ac.createGain();xw.gain.value=.6;xr.connect(xw);xw.connect(xg)}
+ function xt(f,t,dur,vol,type='sine',att=.004){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(xd);g.connect(xs);o.start(t);o.stop(t+dur+.05)}
+ function mbox(m,t){const f=hz(m+12);xt(f,t,1.9,.12);xt(f*2,t,.7,.035);xt(f*3.02,t,.32,.014);xt(f*5.4,t,.07,.008,'triangle',.001)}
+ function chord(c,t,d){xt(hz(c[0]),t,Math.min(d,3.2),.085,'sine',.02);for(const m of c.slice(1))xt(hz(m),t,d*.95,.018,'triangle',.35)}
+ function jingle(t,v){const len=Math.floor(ac.sampleRate*.16),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4)*(Math.random()<.3?1:.3)
+  const s=ac.createBufferSource();s.buffer=b;const bq=ac.createBiquadFilter();bq.type='bandpass';bq.frequency.value=7200;bq.Q.value=1.4;const g=ac.createGain();g.gain.value=v;s.connect(bq);bq.connect(g);g.connect(xd);s.start(t)}
+ // 저작권이 끝난 전통 캐럴: 고요한 밤(1818) · 징글벨(1857) · We Wish You a Merry Christmas(전래)
+ const SONGS=(()=>{const N={C:60,D:62,E:64,F:65,G:67,A:69,B:71,c:72,d:74,e:76,f:77},CH={C:[36,55,60,64],F:[41,57,60,65],G:[43,55,59,62],G7:[43,53,59,62],D7:[38,54,57,60],E7:[40,56,59,62],Am:[45,57,60,64]}
+  const mk=(u,mel,chs,cl,c0=0,bells=false)=>{const ev=[];let t=0;for(const tk of mel.split(' ')){ev.push([t,0,N[tk[0]]]);t+=+tk.slice(1)*u}
+   let tc=c0*u;for(const c of chs.split(' ')){ev.push([tc,1,CH[c],cl*u]);tc+=cl*u}
+   if(bells)for(let b=0,i=0;b<t-.01;b+=u,i++)ev.push([b,2,i%2?.05:.022]);ev.sort((a,b)=>a[0]-b[0]);return {ev,len:Math.max(t,tc)}}
+  return [mk(.28,'G3 A1 G2 E6 G3 A1 G2 E6 d4 d2 B6 c4 c2 G6 A4 A2 c3 B1 A2 G3 A1 G2 E6 A4 A2 c3 B1 A2 G3 A1 G2 E6 d4 d2 f3 d1 B2 c6 e6 c3 G1 E2 G3 F1 D2 C12','C C C C G G C C F F C C F F C C G G7 C C C G7 C C',6),
+   mk(.46,'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4','C C C C F C G G C C C C F C G7 C',4,0,true),
+   mk(.27,'G2 c2 c1 d1 c1 B1 A2 A2 A2 d2 d1 e1 d1 c1 B2 G2 G2 e2 e1 f1 e1 d1 c2 A2 G1 G1 A2 d2 B2 c6','C F D7 G E7 Am G7 C',6,2)]})()
  function tone(f,t,dur,vol,type,att){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dry);g.connect(dry.rv);o.start(t);o.stop(t+dur+.1)}
  function pad(ch,t){for(const m of ch){tone(hz(m),t,9.5,.07,'sine',3);tone(hz(m)*1.003,t,9.5,.03,'triangle',3.5)}}
  function bell(m,t){tone(hz(m),t,3.2,.16,'triangle',.01);tone(hz(m)*2,t,1.4,.04,'sine',.01)}
@@ -1589,14 +1605,18 @@ const calm=(()=>{let ac=null,master,nat,windG,rainG,wet,dry,timer=null,nextBar=0
    nextBar+=8;bar++}
   else nextBar=Math.max(nextBar,now)
   if(lv.n>0)while(nextChirp<now+.6){for(const c of crickets)if(Math.random()<.55)chirp(c,nextChirp+Math.random()*.25);nextChirp+=.35+Math.random()*.45}
-  else nextChirp=Math.max(nextChirp,now)}
- function apply(){const m=on?lv.m:0,n=on?lv.n:0,w=on?lv.w:0,r=on?lv.r:0;if(!ac){if(!m&&!n&&!w&&!r)return;init()}if(ac.state==='suspended')ac.resume().catch(()=>{})
-  const t=ac.currentTime;for(const [g,v] of [[master,m],[nat,n],[windG,w],[rainG,r]]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,t+2.5)}
-  if((m||n)&&!timer){nextBar=Math.max(nextBar,t+.1);nextChirp=Math.max(nextChirp,t+.2);timer=setInterval(tick,250);tick()}
-  if(!m&&!n&&timer){const tt=timer;setTimeout(()=>{if(!(on&&(lv.m||lv.n))){clearInterval(tt);if(timer===tt)timer=null}},2800)}}
- const wake=()=>{if(on&&(lv.m||lv.n||lv.w||lv.r)){if(!ac)init();if(ac.state!=='running')ac.resume().catch(()=>{});apply()}}
+  else nextChirp=Math.max(nextChirp,now)
+  if(lv.x>0){if(!song){song=SONGS[songI%SONGS.length];songAt=Math.max(songAt,now+.4);evI=0}
+   while(evI<song.ev.length&&songAt+song.ev[evI][0]<now+.8){const [o,k,a,d]=song.ev[evI],t=songAt+o;if(k===0)mbox(a,t);else if(k===1)chord(a,t,d);else jingle(t,a);evI++}
+   if(evI>=song.ev.length){songAt+=song.len+4;song=null;songI++}}
+  else{song=null;songAt=now}}
+ function apply(){const m=on?lv.m:0,n=on?lv.n:0,w=on?lv.w:0,r=on?lv.r:0,x=on?lv.x:0;if(!ac){if(!m&&!n&&!w&&!r&&!x)return;init()}if(ac.state==='suspended')ac.resume().catch(()=>{})
+  const t=ac.currentTime;for(const [g,v] of [[master,m],[nat,n],[windG,w],[rainG,r],[xg,x]]){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,t+2.5)}
+  if((m||n||x)&&!timer){nextBar=Math.max(nextBar,t+.1);nextChirp=Math.max(nextChirp,t+.2);timer=setInterval(tick,250);tick()}
+  if(!m&&!n&&!x&&timer){const tt=timer;setTimeout(()=>{if(!(on&&(lv.m||lv.n||lv.x))){clearInterval(tt);if(timer===tt)timer=null}},2800)}}
+ const wake=()=>{if(on&&(lv.m||lv.n||lv.w||lv.r||lv.x)){if(!ac)init();if(ac.state!=='running')ac.resume().catch(()=>{});apply()}}
  for(const ev of ['click','touchend','keydown'])addEventListener(ev,wake,{passive:true});addEventListener('pointerdown',wake,{passive:true});addEventListener('keydown',wake)
- return {set(m,n,w=0,r=0){lv={m,n,w,r};apply()},toggle(){on=!on;try{localStorage.setItem('calmMusic2',on?'on':'off')}catch{}apply();return on},get on(){return on}}})()
+ return {set(m,n,w=0,r=0,x=0){lv={m,n,w,r,x};apply()},toggle(){on=!on;try{localStorage.setItem('calmMusic2',on?'on':'off')}catch{}apply();return on},get on(){return on}}})()
 const musicBtn=document.createElement('button');musicBtn.hidden=true;q('talk').before(musicBtn)
 const musicLabel=()=>musicBtn.textContent=calm.on?'🔊 소리 ON':'🔇 소리 OFF'
 musicBtn.onclick=()=>{calm.toggle();musicLabel()};musicLabel()
@@ -1606,7 +1626,7 @@ const warpBtn=document.createElement('button');warpBtn.hidden=!(TEST_OPEN&&isOwn
 const warpLabel=m=>warpBtn.textContent=m==='park'?'🧪 오늘도 바로가기':'🧪 마을 바로가기'
 warpBtn.onclick=()=>{if(voyage)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());const toIsle=mode==='park';fadeThen(()=>toIsle?setMode('isle',[0,22.4,0]):setMode('park'),toIsle?'오늘도':'마을')}
 warpLabel(mode)
-function musicFor(m){try{warpLabel(m)}catch{}const out=m==='park'||m==='isle',wx=typeof weatherNow==='string'?weatherNow:'clear';calm.set(m==='mem'?.8:0,m==='isle'?.8:0,m==='isle'?.6:m==='park'?(wx==='snow'?.7:.5):0,out&&wx==='rain'?.55:0)}
+function musicFor(m){try{warpLabel(m)}catch{}const out=m==='park'||m==='isle',wx=typeof weatherNow==='string'?weatherNow:'clear';const xm=m==='park'&&xmasOn();calm.set(m==='mem'?.8:0,m==='isle'?.8:0,m==='isle'?.6:m==='park'?(xm?.22:wx==='snow'?.7:.5):0,out&&wx==='rain'?.55:0,xm?.9:0)}
 function fadeThen(fn,label){const f=q('fade');f.querySelector('span').textContent=label||(onIsle||inHall?'오늘도':'마을');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),150)},700)}
 // ═════════ 🎈 놀이터 풍선 띄우기 · 하루 100개 한정 · 1시간 동안 하늘에 · 메모 10자 ═════════
 const BAL_COST=3,BAL_LIFE=36e5,BAL_DAY_MAX=100,BAL_COLORS=[['#ff6b8a','분홍'],['#ffd166','노랑'],['#7ec8f2','하늘'],['#9be3b0','민트'],['#c8a6ff','보라'],['#ffa66b','주황'],['#ffffff','하양']]
@@ -1681,7 +1701,7 @@ const flake=(()=>{const c=document.createElement('canvas');c.width=c.height=32;c
 const snowFx=new T.Points(snowGeo,new T.PointsMaterial({map:flake,size:.32,transparent:true,opacity:.95,depthWrite:false,sizeAttenuation:true}));snowFx.frustumCulled=false;snowFx.visible=false;S.add(snowFx)
 let wxLast=performance.now()
 function wxTick(){const now=performance.now(),dt=Math.min(.05,(now-wxLast)/1000);wxLast=now;const out=(mode==='park'||mode==='isle')&&!photoCam
- rainFx.visible=out&&weatherNow==='rain';snowFx.visible=out&&weatherNow==='snow'
+ rainFx.visible=out&&weatherNow==='rain';const xs=XM.on&&mode==='park'&&weatherNow!=='rain';snowFx.visible=out&&(weatherNow==='snow'||xs);snowGeo.setDrawRange(0,weatherNow==='snow'?WX_N:560)
  if(rainFx.visible){rainFx.position.set(C.position.x,0,C.position.z);for(let i=0;i<WX_N;i++){const k=i*6;let y=rainPos[k+1]-dt*22;if(y<-1)y+=wxH+1;rainPos[k+1]=y;rainPos[k+4]=y-.45}rainGeo.attributes.position.needsUpdate=true}
  if(snowFx.visible){snowFx.position.set(C.position.x,0,C.position.z);const t=now/1000;for(let i=0;i<WX_N;i++){const k=i*3;let y=snowPos[k+1]-dt*1.3;if(y<-.5)y+=wxH;snowPos[k+1]=y;snowPos[k]+=Math.sin(t*.8+snowPh[i])*dt*.35;snowPos[k+2]+=Math.cos(t*.6+snowPh[i])*dt*.25}snowGeo.attributes.position.needsUpdate=true}
  requestAnimationFrame(wxTick)}
@@ -1735,6 +1755,115 @@ q('starForm').onsubmit=e=>{e.preventDefault();const name=q('starName').value.tri
  const d={mine:true,name,note:q('starNote').value.trim(),color:(q('starForm').querySelector('input[name=hue]:checked')||{}).value||'gold',at:Date.now()};stars.push(d)
  try{localStorage.setItem('onuldoStars',JSON.stringify(stars))}catch{stars.pop();q('starMsg').textContent='저장하지 못했어요.';return}
  spawnStar(stars.length-1,true);q('star').close();addCredits(1,'별 띄우기');netStarAdd(d);toast('✦ "'+name+'" 별이 떠올랐어요 · 내리기 전까지 계속 빛나요',3500);gazeUntil=clock.elapsedTime+7}
+// ═════════ 🎄 연말 · 크리스마스 마을 (12/1 ~ 1/10, ?xmas=1 / ?xmas=0 으로 강제) ═════════
+function xmasOn(){const f=new URLSearchParams(location.search).get('xmas');if(f)return f!=='0';const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=10)}
+const XM={on:xmasOn(),bulbs:null}
+if(XM.on)try{(()=>{
+ const X=group(park),bp=[],bc=[],bph=[],W=new T.Vector3()
+ const glow=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.22,'rgba(255,255,255,.85)');g.addColorStop(.5,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})()
+ const addBulb=(x,y,z,c)=>{bp.push(x,y,z);const k=new T.Color(c);bc.push(k.r,k.g,k.b);bph.push(Math.random()*6.283)}
+ const STD=(c,r=.6,m=0,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o))
+ const velvet=STD(0xb3122e,.5,.05),gold=STD(0xe0b03c,.28,.75),wire=STD(0x1d3a24,.8)
+ const WARM=[0xffe2a8,0xffd27a,0xffc56b],MULTI=[0xffd27a,0xff4d5e,0x6fd38a,0x7fc4ff,0xffe2a8,0xffa64d]
+ // 🎀 리본 (등불 기둥 · 아치에 달기)
+ function bow(p,x,y,z,ry,s=1){const g=group(p,x,y,z);g.rotation.y=ry;g.scale.setScalar(s);const tor=new T.TorusGeometry(.075,.026,8,18)
+  for(const sd of [-1,1]){const l=put(g,new T.Mesh(tor,velvet),sd*.075,.02,0);l.rotation.z=sd*.5;l.scale.set(1,.7,1);const tl=put(g,new T.Mesh(cube,velvet),sd*.045,-.1,0);tl.scale.set(.04,.17,.012);tl.rotation.z=sd*.32}
+  put(g,new T.Mesh(sphere,velvet),0,.01,.01).scale.setScalar(.034);return g}
+ // 💡 전구 줄 (두 지점 사이를 늘어지게)
+ function strand(a,b,sag,pal,step=.3){const n=Math.max(4,Math.round(a.distanceTo(b)/step)),pts=[]
+  for(let i=0;i<=n;i++){const u=i/n,p=new T.Vector3().lerpVectors(a,b,u);p.y-=Math.sin(Math.PI*u)*sag;pts.push(p);if(i&&i<n)addBulb(p.x,p.y-.05,p.z,pal[i%pal.length])}
+  const m=put(X,new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),n*2,.011,5),wire),0,0,0);m.userData.noShadow=true}
+ // 🎄 크리스마스트리 (층층이 뾰족한 가지 · 끝에 눈 · 장식볼 · 나선 전구 · 별)
+ function xtree(x,z,H){const g=group(X,x,0,z),tiers=6,seg=16,tier=[]
+  pole(g,0x6b4226,0,.32,0,.16,.64)
+  const mat=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.8,flatShading:true})
+  const dark=new T.Color(0x143d26),light=new T.Color(0x3b8a52),snow=new T.Color(0xf4f8ff),c=new T.Color()
+  for(let k=0;k<tiers;k++){const u=k/tiers,y0=.5+u*(H-1.05)*.98,hh=H*(.34-k*.022),r=H*.36*(1-u*.88)+.1;tier.push([y0,hh,r])
+   const geo=new T.ConeGeometry(r,hh,seg,3,false),P=geo.attributes.position,cols=[]
+   for(let i=0;i<P.count;i++){let vx=P.getX(i),vy=P.getY(i),vz=P.getZ(i);const rr=Math.hypot(vx,vz),t=(vy+hh/2)/hh;let tip=0
+    if(rr>1e-4){const a=Math.atan2(vz,vx),j=Math.round(a/(Math.PI*2/seg)),odd=((j%2)+2)%2;if(t<.02){const f=odd?.8:1.1;vx*=f;vz*=f;vy+=odd?.05*hh:-.1*hh;tip=odd?0:1}else{const f=1+(Math.sin(a*5+k*1.7+t*9)*.05);vx*=f;vz*=f}}
+    c.copy(light).lerp(dark,Math.min(1,t*.95+(rr<1e-4?.4:0)));if(tip)c.lerp(snow,.55);cols.push(c.r,c.g,c.b);P.setXYZ(i,vx,vy,vz)}
+   geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));geo.computeVertexNormals()
+   put(g,new T.Mesh(geo,mat),0,y0+hh/2,0)}
+  const surf=y=>{let m=0;for(const [y0,hh,r] of tier)if(y>=y0&&y<=y0+hh)m=Math.max(m,r*(1-(y-y0)/hh));return m}
+  // 장식볼
+  const OC=[0xc8102e,0xe0b03c,0xdfe6ee,0x8e1630,0xf2cf6b],oN=tiers*7,orn=new T.InstancedMesh(new T.SphereGeometry(H*.021,14,10),STD(0xffffff,.22,.6),oN),M=new T.Matrix4();let oi=0
+  tier.forEach(([y0,hh,r],k)=>{for(let i=0;i<7;i++){const a=(i+k*.5)/7*Math.PI*2+.3,yy=y0+hh*(.1+(i%2)*.08),rr=surf(yy)*1.02+.02;M.makeTranslation(Math.cos(a)*rr,yy,Math.sin(a)*rr);orn.setMatrixAt(oi,M);orn.setColorAt(oi,new T.Color(OC[(i+k)%OC.length]));oi++}})
+  g.add(orn)
+  // 나선 전구
+  const top=tier[tiers-1][0]+tier[tiers-1][1],N=Math.round(H*22)
+  for(let i=0;i<N;i++){const u=i/N,yy=.62+u*(top-.95),a=u*Math.PI*2*5.2,rr=surf(yy)*1.04+.04;addBulb(x+Math.cos(a)*rr,yy,z+Math.sin(a)*rr,WARM[i%3])}
+  // ⭐ 꼭대기 별
+  const sh=new T.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?H*.042:H*.1;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
+  const sg=new T.ExtrudeGeometry(sh,{depth:H*.018,bevelEnabled:true,bevelThickness:H*.012,bevelSize:H*.01,bevelSegments:2});sg.center()
+  const star=put(g,new T.Mesh(sg,STD(0xffd34d,.3,.6,{emissive:0xffb31a,emissiveIntensity:.9})),0,top+H*.06,0)
+  const halo=put(g,new T.Sprite(new T.SpriteMaterial({map:glow,color:0xffd27a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,opacity:.8})),0,top+H*.06,0);halo.scale.setScalar(H*.42);XM.halos.push(halo)
+  const pl=new T.PointLight(0xffc77a,2.2,5,2);pl.position.set(0,H*.45,0);g.add(pl)
+  blocks.push([x,z,H*.3]);XM.stars.push(star);return g}
+ XM.stars=[];XM.halos=[]
+ // 🎁 선물 상자
+ const GIFT=[[0xc8102e,0xf2cf6b],[0x1f5a37,0xe0b03c],[0xf4efe6,0xc8102e],[0x2a4d8f,0xdfe6ee],[0xe0b03c,0x8e1630],[0x8e1630,0xf4efe6]]
+ function gift(x,z,s,i,ry){const [bc0,rc]=GIFT[i%GIFT.length],g=group(X,x,0,z);g.rotation.y=ry;const h=s*(.75+((i*37)%5)*.1),bm=STD(bc0,.55,.05),rm=STD(rc,.32,.35)
+  put(g,new T.Mesh(cube,bm),0,h/2,0).scale.set(s,h,s);put(g,new T.Mesh(cube,rm),0,h/2,0).scale.set(s*.15,h+.012,s+.012);put(g,new T.Mesh(cube,rm),0,h/2,0).scale.set(s+.012,h+.012,s*.15)
+  const tor=new T.TorusGeometry(s*.16,s*.045,8,18);for(const sd of [-1,1]){const l=put(g,new T.Mesh(tor,rm),sd*s*.14,h+s*.09,0);l.rotation.z=sd*.55;l.scale.set(1,.72,1)}
+  put(g,new T.Mesh(sphere,rm),0,h+s*.05,0).scale.setScalar(s*.07);return g}
+ // ⛄ 눈사람
+ function snowman(x,z,ry){const g=group(X,x,0,z);g.rotation.y=ry;const sm=STD(0xf7faff,.95,0,{emissive:0xb8c8e8,emissiveIntensity:.1}),coal=STD(0x23201f,.7),red=STD(0xc81e3a,.7),wh=STD(0xffffff,.9),stick=STD(0x5b3a22,.9)
+  put(g,new T.Mesh(sphere,sm),0,.52,0).scale.set(.6,.54,.6);put(g,new T.Mesh(sphere,sm),0,1.3,0).scale.setScalar(.42);put(g,new T.Mesh(sphere,sm),0,1.9,0).scale.setScalar(.32)
+  for(const sx of [-1,1]){put(g,new T.Mesh(sphere,coal),sx*.11,1.97,.28).scale.setScalar(.035);put(g,new T.Mesh(sphere,STD(0xff9fb0,.8)),sx*.19,1.87,.25).scale.set(.055,.032,.02)}
+  for(let i=-2;i<=2;i++)put(g,new T.Mesh(sphere,coal),i*.055,1.8-Math.cos(i*.45)*.02+.02,.3-Math.abs(i)*.012).scale.setScalar(.018)
+  for(const [yy,zz] of [[1.45,.4],[1.3,.42],[1.15,.39]])put(g,new T.Mesh(sphere,coal),0,yy,zz).scale.setScalar(.035)
+  const nose=put(g,new T.Mesh(new T.ConeGeometry(.05,.3,12),STD(0xff7a1a,.6)),0,1.9,.43);nose.rotation.x=Math.PI/2
+  const sc=put(g,new T.Mesh(new T.TorusGeometry(.29,.075,10,28),red),0,1.63,0);sc.rotation.x=Math.PI/2
+  const tl=put(g,new T.Mesh(cube,red),.16,1.47,.33);tl.scale.set(.13,.36,.05);tl.rotation.set(-.25,0,.18)
+  for(let i=0;i<3;i++){const st=put(g,new T.Mesh(cube,wh),.16,1.36+i*.09,.34);st.scale.set(.135,.025,.052);st.rotation.set(-.25,0,.18)}
+  put(g,new T.Mesh(new T.SphereGeometry(.3,22,12,0,Math.PI*2,0,Math.PI/2),red),0,2.03,0)
+  const br=put(g,new T.Mesh(new T.TorusGeometry(.29,.06,10,28),wh),0,2.05,0);br.rotation.x=Math.PI/2;put(g,new T.Mesh(sphere,wh),0,2.36,0).scale.setScalar(.085)
+  for(const sx of [-1,1]){const a=put(g,new T.Mesh(cyl,stick),sx*.62,1.44+(sx>0?.12:0),0);a.scale.set(.024,.62,.024);a.rotation.z=-sx*(sx>0?.55:1.05)
+   const f=put(g,new T.Mesh(cyl,stick),sx*.86,1.62+(sx>0?.34:-.02),0);f.scale.set(.014,.2,.014);f.rotation.z=-sx*.2}
+  blocks.push([x,z,.75]);return g}
+ // ✨ 전구 아치 + 「Merry Christmas」 간판
+ function arch(z){const g=group(X,0,0,z),P=[[-2.05,0],[-2.05,1.6],[-1.98,2.85],[-1.45,3.55],[0,3.95],[1.45,3.55],[1.98,2.85],[2.05,1.6],[2.05,0]].map(([x,y])=>new T.Vector3(x,y,0)),cv=new T.CatmullRomCurve3(P)
+  put(g,new T.Mesh(new T.TubeGeometry(cv,160,.12,10),STD(0x1e4d2e,.92)),0,0,0)
+  for(let i=0;i<40;i++){const p=cv.getPointAt(i/40);for(const s of [-1,1]){const n=put(g,new T.Mesh(new T.ConeGeometry(.05,.2,5),STD(i%3?0x2c6a40:0x356f45,.9)),p.x,p.y,p.z+s*.06);n.rotation.set(s*1.2,i,.4)}}
+  const N=150;for(let i=0;i<=N;i++){const u=i/N,p=cv.getPointAt(u),tn=cv.getTangentAt(u),side=new T.Vector3(-tn.y,tn.x,0),a=i*1.1,o=side.multiplyScalar(Math.cos(a)*.15);addBulb(p.x+o.x,p.y+o.y,z+Math.sin(a)*.15,i%5===0?0xff4d5e:WARM[i%3])}
+  for(const s of [-1,1])bow(g,s*1.98,2.85,.14,0,1.6)
+  const cn=document.createElement('canvas');cn.width=1024;cn.height=300;const x=cn.getContext('2d')
+  x.fillStyle='#8e1630';x.beginPath();x.roundRect(8,8,1008,284,70);x.fill();x.strokeStyle='#f2cf6b';x.lineWidth=10;x.beginPath();x.roundRect(24,24,976,252,56);x.stroke()
+  x.textAlign='center';x.fillStyle='#ffe9b0';x.font='800 118px "Jua","Pretendard",sans-serif';x.shadowColor='#0006';x.shadowBlur=8;x.fillText('Merry Christmas',512,150)
+  x.font='700 54px "Jua","Pretendard",sans-serif';x.fillStyle='#f2cf6b';x.fillText('✦  HAPPY NEW YEAR 2027  ✦',512,236)
+  const tx=new T.CanvasTexture(cn);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;document.fonts&&document.fonts.ready.then(()=>setTimeout(()=>{x.clearRect(0,0,1024,300);x.shadowBlur=0;x.fillStyle='#8e1630';x.beginPath();x.roundRect(8,8,1008,284,70);x.fill();x.strokeStyle='#f2cf6b';x.lineWidth=10;x.beginPath();x.roundRect(24,24,976,252,56);x.stroke();x.textAlign='center';x.fillStyle='#ffe9b0';x.font='800 118px "Jua","Pretendard",sans-serif';x.shadowColor='#0006';x.shadowBlur=8;x.fillText('Merry Christmas',512,150);x.font='700 54px "Jua","Pretendard",sans-serif';x.fillStyle='#f2cf6b';x.fillText('✦  HAPPY NEW YEAR 2027  ✦',512,236);tx.needsUpdate=true},400))
+  for(const ry of [0,Math.PI]){const pm=put(g,new T.Mesh(new T.PlaneGeometry(2.9,.85),new T.MeshBasicMaterial({map:tx,transparent:true,toneMapped:false})),0,3.0,ry?-.025:.025);pm.rotation.y=ry}
+  for(const s of [-1,1])pole(g,0xc9a24a,s*1.05,3.6,0,.012,.4)
+  const st=new T.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?.11:.27;i?st.lineTo(Math.cos(a)*r,Math.sin(a)*r):st.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
+  const sgeo=new T.ExtrudeGeometry(st,{depth:.05,bevelEnabled:true,bevelThickness:.03,bevelSize:.025,bevelSegments:2});sgeo.center()
+  XM.stars.push(put(g,new T.Mesh(sgeo,STD(0xffd34d,.3,.6,{emissive:0xffb31a,emissiveIntensity:.9})),0,4.32,0))
+  XM.halos.push(put(g,new T.Sprite(new T.SpriteMaterial({map:glow,color:0xffd27a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,opacity:.75})),0,4.32,0));XM.halos[XM.halos.length-1].scale.setScalar(1.6)
+  blocks.push([-2.05,z,.24],[2.05,z,.24])}
+ // ── 배치: 입구 광장 양옆 트리 · 길 위 아치 · 눈사람 · 소망나무 둘레 선물
+ xtree(-5.2,21.4,4.4);xtree(5.2,21.4,4.4)
+ ;[[-6.4,20.2,.5,0,.4],[-4.1,20.1,.42,1,-.3],[-5.5,19.6,.34,2,.9],[6.4,20.2,.5,3,-.4],[4.1,20.1,.42,4,.3],[5.4,19.6,.34,5,-.9],[-6.1,22.7,.38,2,.2],[6.1,22.7,.38,0,-.2]].forEach(([x,z,s,i,r])=>gift(x,z,s,i,r))
+ arch(16.6)
+ snowman(4.7,15.3,Math.atan2(-4.7,3.4))
+ ;[0,22.5,-22.5,67.5,112.5,157.5,202.5,225,247.5,292.5].forEach((d,i)=>{const a=d*Math.PI/180,r=3.3+(i%3)*.2,s=.48+((i*7)%4)*.07;gift(Math.cos(a)*r,Math.sin(a)*r,s,i,a);blocks.push([Math.cos(a)*r,Math.sin(a)*r,s*.6])})
+ // 등불 기둥마다 빨간 리본, 등불 사이에 전구 줄
+ const lamps=[];for(const d of [9,14,19])for(const s2 of [-1,1]){lamps.push([s2*2.3,d,-s2,0],[s2*2.3,-d,-s2,0]);if(d<16)lamps.push([-d,s2*2.3,0,-s2])}
+ for(const [sx,sz] of [[1,-1],[1,1],[-1,1]])for(const s2 of [-1,1]){const d=11,px=sx*d*.707,pz=sz*d*.707,nx=sz*.707*s2*2,nz=-sx*.707*s2*2;lamps.push([px+nx,pz+nz,-nx/2,-nz/2])}
+ for(const [x,z,fx,fz] of lamps)bow(X,x+fx*.07,.8,z+fz*.07,Math.atan2(fx,fz))
+ const V=(x,z)=>new T.Vector3(x,1.2,z)
+ for(const s2 of [-1,1]){strand(V(s2*2.3,9),V(s2*2.3,14),.32,MULTI);strand(V(s2*2.3,14),V(s2*2.3,19),.32,MULTI);strand(V(s2*2.3,-9),V(s2*2.3,-14),.32,MULTI);strand(V(s2*2.3,-14),V(s2*2.3,-19),.32,MULTI);strand(V(-9,s2*2.3),V(-14,s2*2.3),.32,MULTI)}
+ // 전구 = 작은 구슬(낮에도 보이게) + 빛 번짐(밤에 반짝)
+ const n=bph.length,bm=new T.InstancedMesh(new T.SphereGeometry(.042,10,8),new T.MeshBasicMaterial({toneMapped:false}),n),M=new T.Matrix4(),base=[]
+ for(let i=0;i<n;i++){M.makeTranslation(bp[i*3],bp[i*3+1],bp[i*3+2]);bm.setMatrixAt(i,M);const k=new T.Color(bc[i*3],bc[i*3+1],bc[i*3+2]);base.push(k);bm.setColorAt(i,k)}
+ bm.frustumCulled=false;bm.userData.noShadow=true;X.add(bm)
+ const hg=new T.BufferGeometry();hg.setAttribute('position',new T.Float32BufferAttribute(bp,3));hg.setAttribute('color',new T.Float32BufferAttribute(bc.slice(),3))
+ const halo=new T.Points(hg,new T.PointsMaterial({map:glow,size:.62,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,opacity:.9}));halo.frustumCulled=false;halo.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <fog_vertex>','gl_PointSize=min(gl_PointSize,24.0);\n#include <fog_vertex>')};X.add(halo)   // 가까이 와도 빛 번짐이 화면을 덮지 않게
+ const ca=hg.attributes.color,tmp=new T.Color();let night=!isDay(),lastDay=0
+ XM.tick=t=>{if(mode!=='park')return;if(t-lastDay>5){lastDay=t;night=!isDay();halo.material.opacity=night?.95:.16;halo.material.size=night?.7:.3;for(const h of XM.halos)h.material.opacity=night?.8:.35}
+  for(let i=0;i<n;i++){const k=.45+.55*Math.max(0,Math.sin(t*1.7+bph[i])),b=night?1.15:1;tmp.copy(base[i]).multiplyScalar((.55+.45*k)*b);bm.setColorAt(i,tmp);ca.setXYZ(i,base[i].r*k,base[i].g*k,base[i].b*k)}
+  bm.instanceColor.needsUpdate=true;ca.needsUpdate=true;for(const s of XM.stars)s.rotation.y=Math.sin(t*.6)*.5}
+ const loopX=()=>{try{XM.tick(performance.now()/1000)}catch{}requestAnimationFrame(loopX)};requestAnimationFrame(loopX)
+})()}catch(e){console.warn('xmas',e)}
 S.updateMatrixWorld(true)
 const wp=new T.Vector3()
 S.traverse(o=>{
