@@ -10,6 +10,8 @@ main.insertAdjacentHTML('beforeend',`<nav id="route"><button hidden>✦ 소망�
 const q=id=>document.getElementById(id)
 // 🚀 정식 오픈: 테스트 때 이 브라우저에 남은 추모함·별·액자·헌화·풍선·메모 기록을 한 번만 비워요 (캐릭터·별명·크레딧·가방은 그대로)
 try{if(localStorage.getItem('boriLaunch')!=='2026-12-20'){for(const k of ['onuldoSeats','onuldoStars','onuldoHalls','altarOffers','altarCandle','altarFlowerDay','boriBalloons','boriBalloonDay','memoBoard','picnicItems','wish2027','myWishSlot','onuldoLetters'])localStorage.removeItem(k);localStorage.setItem('boriLaunch','2026-12-20')}}catch{}
+// 액자 테스트 사진도 기기 안에 따로 남아 있었어요: 한 번만 비우기 (안 비우면 다시 서버로 올라감)
+try{if(localStorage.getItem('boriLaunch2')!=='1'){for(const k of Object.keys(localStorage))if(/^gallery\d+$/.test(k))localStorage.removeItem(k);localStorage.setItem('boriLaunch2','1')}}catch{}
 function fit(){R.setPixelRatio(Math.min(devicePixelRatio,1.6));R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
 fit();addEventListener('resize',fit)
 S.background=new T.Color(0xffe2bf);S.fog=new T.FogExp2(0xffe8d0,.017)
