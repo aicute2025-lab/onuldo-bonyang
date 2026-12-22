@@ -1097,10 +1097,11 @@ canvas.onclick=e=>{if(dragged){dragged=false;return}if(voyage)return
 
 // ═════════ 배편 · 오늘도 대화창 ═════════
 // ═════════ 승선권 · 매표소 (09:00~18:00 판매 · 산 승선권은 언제든 사용) ═════════
-function staffShift(){const f=params.get('time'),h=new Date().getHours(),on=f==='day'?true:f==='night'?false:h>=9&&h<18;staffMain.holder.visible=on}   // 선착장 직원: 09:00~18:00만 근무
+const ALL_DAY=true   // 하루 종일 발권 · 직원 상주 (false로 바꾸면 09:00~18:00만)
+function staffShift(){const f=params.get('time'),h=new Date().getHours(),on=ALL_DAY||(f==='day'?true:f==='night'?false:h>=9&&h<18);staffMain.holder.visible=on}   // 선착장 직원: 09:00~18:00만 근무
 staffShift();setInterval(staffShift,6e4)
 const TEST_OPEN=false   // 정식 오픈: 오늘도행 승선권은 09:00~18:00만 판매 (마을로 돌아오는 표는 언제든)
-const saleOpen=()=>{if(TEST_OPEN)return true;const f=params.get('time');if(f==='day')return true;if(f==='night')return false;const h=new Date().getHours();return h>=9&&h<18}
+const saleOpen=()=>{if(TEST_OPEN||ALL_DAY)return true;const f=params.get('time');if(f==='day')return true;if(f==='night')return false;const h=new Date().getHours();return h>=9&&h<18}
 const TKEY={isle:'onuldoTicket',park:'onuldoReturn'}
 const VALID=3*864e5,rawTk=d=>{try{return JSON.parse(localStorage.getItem(TKEY[d])||'null')}catch{return null}}
 const getTk=d=>{const t=rawTk(d);return t&&Date.now()-t.at<VALID?t:null},expiredTk=d=>{const t=rawTk(d);return!!t&&Date.now()-t.at>=VALID}
@@ -1119,7 +1120,7 @@ function drawReturn(cv,tk,open,img=retImg,ink='#173a7a',soft='#8aa0c8'){const k=
  c.fillText(date,172*k,684*k);c.fillText(time,598*k,684*k);c.fillText(seat,890*k,684*k);c.fillText(SHIP,1168*k,684*k,190*k)
  c.textAlign='right';c.font=F(800,34);c.fillText(date,1862*k,322*k);c.fillText(time,1862*k,388*k);c.fillText(seat,1862*k,452*k)
  c.textAlign='left';c.font=F(700,26);c.fillStyle=ink;c.fillText(tk?'탑승객  '+(tk.name||'보고 싶은 마음을 가진 분')+'   ·   유효  '+fmtT(tk.at+VALID)+'까지':'탑승객 · 유효기간은 발권 후 표시돼요',572*k,752*k,800*k)
- if(!tk){c.save();c.translate(760*k,360*k);c.rotate(-.1);c.strokeStyle=c.fillStyle=open?'#2f9a5a':'#c45a5a';c.lineWidth=7*k;c.strokeRect(-230*k,-62*k,460*k,124*k);c.textAlign='center';c.font=F(900,52);c.fillText(open?'발권 가능':'매표 마감',0,0);c.font=F(700,28);c.fillText('판매 09:00 ~ 18:00',0,44*k);c.restore()}}
+ if(!tk){c.save();c.translate(760*k,360*k);c.rotate(-.1);c.strokeStyle=c.fillStyle=open?'#2f9a5a':'#c45a5a';c.lineWidth=7*k;c.strokeRect(-230*k,-62*k,460*k,124*k);c.textAlign='center';c.font=F(900,52);c.fillText(open?'발권 가능':'매표 마감',0,0);c.font=F(700,28);c.fillText(ALL_DAY?'하루 종일 발권':'판매 09:00 ~ 18:00',0,44*k);c.restore()}}
 function drawPass(dir,tk,open,cv=q('passCanvas')){if(dir==='park'&&retImg.complete&&retImg.naturalWidth)return drawReturn(cv,tk,open);if(dir==='isle'&&goImg.complete&&goImg.naturalWidth)return drawReturn(cv,tk,open,goImg,'#3a1f7a','#a596cf');cv.width=720;cv.height=340;const c=cv.getContext('2d'),W=720,H=340,toI=dir==='isle',ink=toI?'#3b3a78':'#b5762a'
  c.clearRect(0,0,W,H);c.fillStyle='#fffaf1';c.beginPath();c.roundRect(4,4,W-8,H-8,26);c.fill();c.strokeStyle='#ead9c0';c.lineWidth=3;c.stroke()
  c.save();c.beginPath();c.roundRect(4,4,W-8,H-8,26);c.clip();c.fillStyle=ink;c.fillRect(0,0,W,64);c.restore()
@@ -1131,7 +1132,7 @@ function drawPass(dir,tk,open,cv=q('passCanvas')){if(dir==='park'&&retImg.comple
  kv('탑승객',tk?(tk.name||'보고 싶은 마음을 가진 분'):(q('passName').value.trim()||'별명을 적어 주세요'),30,196);kv('발권',tk?fmtT(tk.at):'—',30,262);kv('유효기간',tk?fmtT(tk.at+VALID)+'까지':'발권 후 3일',250,262)
  c.textAlign='center';c.fillStyle=ink;c.font='54px sans-serif';c.fillText('⛴',622,150);c.font='bold 18px sans-serif';c.fillText(tk?'No. '+String(tk.no||1).padStart(5,'0'):'발권 전',622,190)
  c.fillStyle='#8a7462';c.font='16px sans-serif';c.fillText(toI?'오늘도, 만나러 갑니다.':'오늘도, 또 만나러 올게요.',622,262)
- if(!tk){c.save();c.translate(360,190);c.rotate(-.12);c.strokeStyle=open?'#6aa07a':'#c45a5a';c.fillStyle=open?'#6aa07a':'#c45a5a';c.lineWidth=5;c.strokeRect(-150,-40,300,80);c.font='bold 30px sans-serif';c.fillText(open?'발권 가능':'매표 마감',0,-2);c.font='bold 18px sans-serif';c.fillText('판매 09:00 ~ 18:00',0,28);c.restore()}}
+ if(!tk){c.save();c.translate(360,190);c.rotate(-.12);c.strokeStyle=open?'#6aa07a':'#c45a5a';c.fillStyle=open?'#6aa07a':'#c45a5a';c.lineWidth=5;c.strokeRect(-150,-40,300,80);c.font='bold 30px sans-serif';c.fillText(open?'발권 가능':'매표 마감',0,-2);c.font='bold 18px sans-serif';c.fillText(ALL_DAY?'하루 종일 발권':'판매 09:00 ~ 18:00',0,28);c.restore()}}
 const canSell=dir=>dir!=='isle'||saleOpen()   // 오늘도에서 마을로 돌아오는 표는 밤에도 판매 (섬에 갇히지 않게)
 function openBooth(){const dir=tkDir(),tk=getTk(dir),open=canSell(dir)
  q('boothTitle').textContent=dir==='isle'?'🎫 마을로 선착장 매표소':'🎫 오늘도 선착장 매표소'
@@ -1162,7 +1163,7 @@ function openWallet(){const L=q('walletList');L.replaceChildren();let any=false
   const info=document.createElement('p');info.className='sub';info.textContent=t?'✅ 사용 가능 · '+leftT(t)+' 남음':'⌛ 유효기간이 지난 승선권이에요'
   const sv=document.createElement('button');sv.type='button';sv.textContent='🖼 이미지로 저장';sv.onclick=()=>savePass(cv)
   const li=document.createElement('li');if(!t)li.className='expired';li.append(cv,info,sv);L.append(li)}
- if(!any){const li=document.createElement('li');li.className='sub';li.textContent='아직 가진 승선권이 없어요. 선착장 매표소에서 발권해 주세요. (판매 09:00~18:00 · 발권 후 3일간 유효)';L.append(li)}
+ if(!any){const li=document.createElement('li');li.className='sub';li.textContent='아직 가진 승선권이 없어요. 선착장 매표소에서 발권해 주세요. ('+(ALL_DAY?'하루 종일 발권':'판매 09:00~18:00')+' · 발권 후 3일간 유효)';L.append(li)}
  q('wallet').showModal()}
 q('walletClose').onclick=()=>q('wallet').close()
 const walletBtn=document.createElement('button');walletBtn.textContent='🎫 내 승선권';q('talk').before(walletBtn);walletBtn.onclick=openWallet
