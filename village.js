@@ -1183,9 +1183,11 @@ function npc(parent,[file,tint]){const holder=group(parent),o={holder,tex:{},mes
  for(const side of ['front','back'])octoLoader.load('assets/'+file+'-'+side+'.png',t=>{t.colorSpace=T.SRGBColorSpace;o.tex[side]=t
   if(!o.mesh){const H=1.85,w=H*t.image.width/t.image.height;o.mesh=put(holder,new T.Mesh(new T.PlaneGeometry(w,H).translate(0,H/2,0),new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.3,toneMapped:false,color:tint})),0,0,0)}},undefined,()=>{})
  return o}
+const QUEUE_NPC=false   // true로 바꾸면 매표소 앞에 줄 선 손님(가짜 캐릭터)이 다시 생겨요
 function makeQueue(parent,slots,aside,exit,entry,count){const Q={parent,slots,aside,exit,entry,members:[],leaving:[],waiting:[],serve:0,opened:false}
+ if(!QUEUE_NPC)count=0
  for(let i=0;i<count;i++){const n=npc(parent,npcFiles[i%npcFiles.length]);n.holder.position.set(slots[i][0],0,slots[i][1]);n.holder.visible=true;Q.members.push(n)}
- const spare=npc(parent,npcFiles[count%npcFiles.length]);Q.waiting.push({n:spare,at:3});return Q}
+ if(QUEUE_NPC){const spare=npc(parent,npcFiles[count%npcFiles.length]);Q.waiting.push({n:spare,at:3})}return Q}
 const mainQ=makeQueue(park,Array.from({length:6},(_,i)=>[6.4,-21.1+i*1.15]),[3.6,-20.4],[[2.8,-20.6],[0,-25.8]],[[13,-10],[8.5,-14]],3)
 const isleQ=makeQueue(isle,Array.from({length:6},(_,i)=>[3.5,20.6-i*1.15]),[1.4,18.2],[[1.2,21.4],[0,28.6]],[[7,6],[4.2,12]],2)
 function joinQueue(Q){if(voyage)return;if(TEST_OPEN||(Q===mainQ&&!saleOpen())){leaveQueue();standUp();return walkTo(Q.aside[0],Q.aside[1],()=>openBooth(),'매표소')}   // 테스트 기간: 줄 서지 않고 바로 발권 (TEST_OPEN=false 면 줄 서기)
