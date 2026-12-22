@@ -12,6 +12,8 @@ const q=id=>document.getElementById(id)
 try{if(localStorage.getItem('boriLaunch')!=='2026-12-20'){for(const k of ['onuldoSeats','onuldoStars','onuldoHalls','altarOffers','altarCandle','altarFlowerDay','boriBalloons','boriBalloonDay','memoBoard','picnicItems','wish2027','myWishSlot','onuldoLetters'])localStorage.removeItem(k);localStorage.setItem('boriLaunch','2026-12-20')}}catch{}
 // 액자 테스트 사진도 기기 안에 따로 남아 있었어요: 한 번만 비우기 (안 비우면 다시 서버로 올라감)
 try{if(localStorage.getItem('boriLaunch2')!=='1'){for(const k of Object.keys(localStorage))if(/^gallery\d+$/.test(k))localStorage.removeItem(k);localStorage.setItem('boriLaunch2','1')}}catch{}
+// 추모함·별도 기기 사본이 남으면 다시 올라가요: 한 번 더 비우기 (서버에 있는 진짜 기록은 그대로 다시 받아와요)
+try{if(localStorage.getItem('boriLaunch3')!=='1'){for(const k of ['onuldoSeats','onuldoStars'])localStorage.removeItem(k);localStorage.setItem('boriLaunch3','1')}}catch{}
 function fit(){R.setPixelRatio(Math.min(devicePixelRatio,1.6));R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
 fit();addEventListener('resize',fit)
 S.background=new T.Color(0xffe2bf);S.fog=new T.FogExp2(0xffe8d0,.017)
